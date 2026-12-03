@@ -1,0 +1,43 @@
+# Secrets & local config
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Media & data (never commit — see docs/16_SECURITY_PRIVACY.md)
+*.mp3
+*.wav
+*.ogg
+*.flac
+*.m4a
+*.mp4
+*.mov
+*.webm
+uploads/
+storage/
+data/
+
+# Models
+*.onnx
+*.bin
+*.gguf
+*.safetensors
+models/
+
+# Dependencies & builds
+node_modules/
+.pnpm-store/
+dist/
+build/
+.next/
+coverage/
+__pycache__/
+.venv/
+*.pyc
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
