@@ -1,0 +1,24 @@
+{
+  "name": "moj-menadzer",
+  "private": true,
+  "version": "0.2.0",
+  "description": "Moj Menadžer — local MVP (AI operating system for small businesses)",
+  "license": "UNLICENSED",
+  "packageManager": "pnpm@10.28.0",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "db:start": "bash scripts/db.sh start",
+    "db:stop": "bash scripts/db.sh stop",
+    "db:reset": "bash scripts/db.sh reset",
+    "migrate": "pnpm --filter @mm/server migrate",
+    "seed": "pnpm --filter @mm/server seed",
+    "dev": "bash scripts/dev.sh",
+    "build": "pnpm --filter @mm/web build",
+    "start": "pnpm --filter @mm/server start",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm --filter @mm/server test",
+    "test:e2e": "node tests/e2e/run.mjs",
+    "test:voice": "bash scripts/voice-test.sh",
+    "check:secrets": "bash scripts/check-secrets.sh"
+  }
+}
