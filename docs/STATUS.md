@@ -3,27 +3,51 @@
 | Field | Value |
 |---|---|
 | Last updated | 2026-12-03 |
-| Current phase | Phase 1 complete (documentation draft) → awaiting owner review before Phase 2 |
+| Current phase | **Local MVP implemented and tested** (autonomous MVP directive) → awaiting owner analysis |
+| Deployment | **None.** Runs only on `localhost`. Nothing published, no real accounts, no paid service. |
 
 ## Phase progress
 
 | Phase | Status | Notes |
 |---|---|---|
 | 0 — Inspection | ✅ Done | [`PHASE_0_INSPECTION_REPORT.md`](PHASE_0_INSPECTION_REPORT.md) |
-| 1 — Documentation | ✅ Draft done | Docs 00–20 + voice evaluation; owner review pending |
-| 2 — Architecture & design approval | ⏳ Waiting | Needs decisions D-01, D-02, D-03, D-06, D-07, D-10 |
-| 3–9 | Not started | No application code written yet |
+| 1 — Documentation | ✅ Done | Docs 00–20 + voice sample evaluation |
+| 2 — Architecture decisions | ✅ Resolved under the autonomous directive | Safe defaults chosen and recorded in [`20`](20_DECISIONS_AND_OPEN_QUESTIONS.md) §2a (ADR-011…ADR-022). Owner may revise. |
+| 3–8 — Implementation | ✅ Local MVP | Backend, owner UI, generated sites, e-commerce simulator, voice service, simulated connectors |
+| 9 — Production | ⛔ Not started (by rule) | No deploy, domain, hosting or real integrations without owner approval |
 
-## Acceptance criteria (Master Prompt §22)
+## What exists (summary)
 
-All 25 criteria: **not started** (no implementation yet). Mapping to phases in [`02_MVP_SCOPE.md`](02_MVP_SCOPE.md).
+| Area | State |
+|---|---|
+| Backend API (`apps/server`) | Fastify 5 + TypeScript, PostgreSQL 16 with RLS on 46/50 tables, 2 migrations |
+| Owner app (`apps/web`) | React 19, 15 sections, light/dark, responsive (390 px+) |
+| Generated sites | Local host on :4100 (`/s/<slug>/`), secret draft previews (`/p/<token>/`), strict CSP |
+| Voice (`services/voice`) | Python aiortc WebRTC, Silero VAD (ONNX), espeak-ng TTS, STT adapter **not active** |
+| Agents | Central manager + 10 specialist agents, all through one action gateway |
+| Connectors | 8 simulated channels (WhatsApp, Instagram, Facebook, TikTok, email, web chat, web voice, web forms) |
+| Payments | Local simulator only; no card fields exist anywhere |
 
-## Known blockers
+## Test results (2026-12-03, last full run)
 
-1. Model downloads blocked in the development environment (`huggingface.co`) → no STT/TTS evaluation possible (D-07).
-2. Voice sample rights unknown (Q-02).
-3. No verified free Serbian TTS voice yet (D-05).
+| Suite | Command | Result |
+|---|---|---|
+| Server unit + integration (vitest, isolated `_test` DB) | `pnpm test` | **107 passed / 0 failed** (8 files) |
+| Voice unit (Python unittest) | part of `pnpm test:voice` | **16 passed / 0 failed** |
+| Voice end-to-end (real WebRTC client → API → voice service) | `pnpm test:voice` | **17 passed / 0 failed** |
+| Browser E2E (Playwright + Chromium, fake microphone) | `pnpm test:e2e` | **18 passed / 0 failed / 0 skipped** |
+| Type checks (server + web) | `pnpm typecheck` | pass |
+| Secret scan | `pnpm check:secrets` | OK |
+
+## Known blockers / limitations
+
+1. **No Serbian speech recognition (STT).** No free, offline, verified Serbian model obtainable without Hugging Face (forbidden). Adapter exists (`MM_VOICE_STT_CMD`); in the meantime the voice UI offers typed input and says clearly that speech is not understood.
+2. **TTS is espeak-ng (`sr`)** — free and local, but robotic. No better free Serbian voice verified. The voice sample `naracija_test.mp3` is **not** used and was not cloned.
+3. **No LLM.** The AI manager and agents run in a clearly labelled deterministic mode (rules + templates over confirmed Business Brain facts). Ollama endpoint is configurable (localhost only) but no model is installed.
+4. All external channels and payments are **simulators**.
+5. `owners` and `sessions` tables are global (no RLS) by design — authentication must look up an account before a tenant context exists. Access is only through the auth module.
+6. Rate limiting is in-memory (single process); adequate for local use only.
 
 ## Money spent
 
-None. No paid service, API, domain, hosting or account activated.
+None. No paid service, API, model, domain, hosting, certificate or trial was activated.

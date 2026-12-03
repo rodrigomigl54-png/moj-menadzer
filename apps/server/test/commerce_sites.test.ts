@@ -40,6 +40,9 @@ describe('Website Builder', () => {
     const rb = await O.post(`${biz.base}/sites/${siteId}/rollback`, { versionId: v1.id });
     expect(rb.body.status).toBe('succeeded');
     expect((await O.get(`${biz.base}/sites/${siteId}`)).body.versions.length).toBe(3);
+    const draft = await O.get(`${biz.base}/sites/${siteId}/render`);
+    const body = typeof draft.body === 'string' ? draft.body : draft.raw.payload;
+    expect(body).toMatch(/NACRT v3 — pregled u uređivaču/); expect(body).not.toMatch(/PREDLOG DIZAJNA/);
     await expect(withTenant(T(), (db) => db.query('UPDATE site_versions SET document = document WHERE site_id = $1', [siteId]))).rejects.toThrow();
   });
   it('an unrecognised instruction is reported and changes nothing', async () => {

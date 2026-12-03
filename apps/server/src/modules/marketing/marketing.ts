@@ -17,6 +17,12 @@ registerExecutor('campaign.plan', {
     return { verified: true, summary: `Plan kampanje „${p.name}” (${p.channel}) sačuvan. Ništa nije pokrenuto niti plaćeno.`, data: { campaignId: r.rows[0].id } };
   },
 });
+/** Deterministic synthetic A/B outcome for a simulated campaign (never real data). Unsigned shifts: seedFrom returns uint32. */
+export function simulatedOutcomes(campaignId: string) {
+  const seed = seedFrom(campaignId);
+  const nA = 120 + (seed % 80), nB = 120 + ((seed >>> 8) % 80);
+  return { nA, nB, sA: Math.round(nA * (0.05 + (seed % 7) / 100)), sB: Math.round(nB * (0.05 + ((seed >>> 4) % 9) / 100)) };
+}
 registerExecutor('campaign.launch', {
   schema: z.object({ campaignId: z.string().uuid() }),
   async precheck(db, _t, p) {
@@ -29,9 +35,7 @@ registerExecutor('campaign.launch', {
   async execute(db, t, p) {
     // SIMULATION: deterministic synthetic A/B outcomes, flagged simulated=true everywhere.
     const c = (await db.query('SELECT name FROM campaigns WHERE id = $1', [p.campaignId])).rows[0];
-    const seed = seedFrom(p.campaignId);
-    const nA = 120 + (seed % 80), nB = 120 + ((seed >> 8) % 80);
-    const sA = Math.round(nA * (0.05 + (seed % 7) / 100)), sB = Math.round(nB * (0.05 + ((seed >> 4) % 9) / 100));
+    const { sA, nA, sB, nB } = simulatedOutcomes(p.campaignId);
     for (const [v, s, n] of [['A', sA, nA], ['B', sB, nB]] as const)
       await db.query("INSERT INTO outcome_records(business_id, subject_type, subject_id, metric, successes, trials, period, context, simulated) VALUES ($1,'campaign_variant',$2,'click',$3,$4,$5,$6,true)",
         [t.businessId, v, s, n, new Date().toISOString().slice(0, 10), JSON.stringify({ campaignId: p.campaignId })]);

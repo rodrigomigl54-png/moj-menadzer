@@ -157,3 +157,13 @@ describe('audit hash chain', () => {
     expect(chainHash(null, 't', null, null, { x: 1 }, 'a')).not.toBe(chainHash(null, 't', null, null, { x: 2 }, 'a'));
   });
 });
+
+describe('simulated campaign outcomes', () => {
+  it('synthetic A/B numbers are valid for any id (regression: signed shift produced negative successes)', async () => {
+    const { simulatedOutcomes } = await import('../src/modules/marketing/marketing.js');
+    for (const id of ['ffffffff-ffff-4fff-bfff-ffffffffffff', '00000000-0000-4000-8000-000000000000', ...Array.from({ length: 2000 }, () => crypto.randomUUID())]) {
+      const o = simulatedOutcomes(id);
+      for (const [s, n] of [[o.sA, o.nA], [o.sB, o.nB]]) { expect(s).toBeGreaterThanOrEqual(0); expect(s).toBeLessThanOrEqual(n); expect(n).toBeGreaterThan(0); }
+    }
+  });
+});

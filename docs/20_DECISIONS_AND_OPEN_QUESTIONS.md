@@ -42,6 +42,27 @@ Single register of architecture decisions (ADR-style), decisions awaiting the ow
 | ADR-009 | Media files never committed to Git | Repository rule |
 | ADR-010 | Voice audio not stored by default | Data minimisation |
 
+## 2a. Implementation decisions and deviations (autonomous MVP directive, 2026-12-03)
+
+The owner's autonomous MVP directive asked for safe defaults without stopping for approvals. The D-xx items above marked **Pending** were therefore resolved provisionally as follows; the owner may revise any of them.
+
+| ADR | Decision | Deviation from docs 04/06/13 | Reason |
+|---|---|---|---|
+| ADR-011 | Owner app is a Vite + React SPA (not Next.js) served by the API in production builds | Yes (doc 04 proposed Next.js) | Smaller dependency surface; no server-side rendering needed for an authenticated owner app; generated public sites are rendered server-side anyway |
+| ADR-012 | Raw parameterised SQL with `pg` + numbered SQL migrations (no Drizzle ORM) | Yes | RLS, `SECURITY DEFINER` functions and policies are easier to review as plain SQL |
+| ADR-013 | Own session auth (scrypt password hashes, HttpOnly cookie, CSRF token, Origin check, re-auth for critical actions) instead of Better Auth | Yes | Few lines, fully testable, no external dependency on a hosted auth service |
+| ADR-014 | Background jobs in a Postgres `jobs` table (outbox, retries with backoff, savepoints) instead of pg-boss | Yes | One fewer dependency; same at-least-once semantics for the local MVP |
+| ADR-015 | Voice transport: Python **aiortc** + aiohttp peer-to-peer WebRTC on 127.0.0.1:4300 (no LiveKit server) | Yes (doc 13 proposed LiveKit) | LiveKit needs an extra server binary; aiortc is BSD-licensed and pip-installable; sufficient for 1:1 browser ↔ server calls |
+| ADR-016 | VAD: Silero VAD ONNX model taken from the MIT-licensed PyPI wheel, run with `onnxruntime` (no PyTorch, no Hugging Face) | — | Free, offline, verified licence; energy VAD fallback if the model is missing |
+| ADR-017 | TTS: espeak-ng `sr` voice via subprocess (GPL — separate process only, per ADR-008); pluggable `MM_VOICE_TTS_CMD` | — | Only free Serbian TTS verified without Hugging Face. Quality is robotic (documented) |
+| ADR-018 | STT: adapter interface only; default `NoStt` reports "not active". Optional `MM_VOICE_STT_CMD` for a locally installed engine | — | No free, verified, offline Serbian STT model obtainable without Hugging Face (rule 2.2) |
+| ADR-019 | No LLM in the MVP: AI manager and agents run in a **labelled deterministic mode** (intent rules + templates over confirmed Business Brain facts). Model control screen shows unavailable models as "not active"; Ollama is optional and localhost-only | — | No free hosted LLM allowed by the cost rule; no local model installed. The UI never pretends a model answered |
+| ADR-020 | Payments: local payment simulator (`/pay-sim/:ref`) with HMAC-signed webhooks; COD supported; no card inputs anywhere | — | Rule: no real payments, no card data |
+| ADR-021 | "Publishing" = local site host on :4100 with immutable versions, strict CSP and secret draft-preview tokens | — | Rule: no public publishing |
+| ADR-022 | Global tables `owners`, `sessions`, `industry_knowledge` have no RLS; all 46 business-scoped tables have RLS via `app_business_id()`; app role `mm_app` is `NOBYPASSRLS` | — | Authentication must find an account before a tenant context exists; access to these tables is confined to the auth module |
+
+Provisional resolution of pending owner decisions: D-01 → ADR-011…015 (stack above, all free/OSS); D-02 → local PostgreSQL (`scripts/db.sh`, no Docker needed); D-03 → English technical docs, Serbian UI and reports; D-06 → implemented as proposed (site document + design tokens + static renderer); D-07 → **not** allowed (Hugging Face stays blocked per rule 2.2); D-10 → 15 sections implemented as proposed. D-04, D-05, D-08, D-09, D-11, D-12 remain open.
+
 ## 3. Open questions for the owner
 
 | ID | Question |

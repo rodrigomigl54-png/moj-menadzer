@@ -56,11 +56,14 @@ await step('AI menadžer odgovara i jasno je označen kao deterministički', asy
   await page.waitForSelector('.msg.ai', { timeout: 8000 }); const t = await page.locator('main').innerText();
   assert(/nije jezički model/i.test(t), 'nema oznake determinističkog režima'); assert(/Prihod/i.test(t), 'nema izveštaja');
 });
-await step('odobrenja: vlasnik odobrava zahtev agenta', async () => {
-  await go('odobrenja'); const btn = page.locator('button:has-text("Odobri")').first();
-  if (!(await btn.count())) return { skip: 'nema zahteva na čekanju' };
-  const n0 = await page.locator('button:has-text("Odobri")').count(); await btn.click(); await page.waitForTimeout(1200);
-  const n1 = await page.locator('button:has-text("Odobri")').count(); assert(n1 < n0, 'zahtev nije uklonjen iz liste'); return `${n0} → ${n1}`;
+await step('odobrenja: AI menadžer → agent traži odobrenje za cenu → vlasnik odobrava → cena promenjena', async () => {
+  await go('menadzer'); await page.fill('#mgr', 'promeni cenu "Keramička šolja" na 1900'); await page.click('button:has-text("Pošalji")');
+  await page.waitForFunction(() => /E-commerce agent/.test(document.querySelector('main')?.textContent ?? ''), null, { timeout: 8000 });
+  await go('odobrenja'); const row = page.locator('.card, tr, li').filter({ hasText: /cen/i }).filter({ has: page.locator('button:has-text("Odobri")') }).last();
+  assert(await row.count(), 'zahtev za promenu cene nije na listi odobrenja');
+  await row.locator('button:has-text("Odobri")').first().click(); await page.waitForTimeout(1500);
+  const prods = (await (await page.request.get(`${base.replace('/b/', '/api/b/')}/products`)).json()).products;
+  const p = prods.find((x) => x.name === 'Keramička šolja'); assert(Number(p.price_minor) === 190000, `cena: ${p.price_minor}`); return '1.800 → 1.900 RSD';
 });
 await step('Website Builder: izmena rečima pravi novu verziju', async () => {
   await go('sajt'); await page.waitForSelector('text=Recite šta da promenim', { timeout: 8000 });
@@ -78,7 +81,7 @@ let orderNo = '';
 await step('prodavnica (lokalni host): korpa → naručivanje → SIMULATOR plaćanja → plaćeno', async () => {
   const s = await ctx.newPage();
   await s.goto(`${SITES}/s/basta-i-dom/`); await s.waitForLoadState('networkidle');
-  const add = s.locator('[data-add]').first(); assert(await add.count(), 'nema dugmeta za dodavanje u korpu'); await add.click();
+  const add = s.locator('[data-add]:not([disabled])').first(); assert(await add.count(), 'nema dugmeta za dodavanje u korpu'); await add.click();
   await s.goto(`${SITES}/s/basta-i-dom/korpa`); await s.waitForSelector('[data-checkout]:not([hidden])', { timeout: 5000 });
   await s.fill('input[name=name]', 'E2E Sintetički Kupac'); await s.fill('input[name=email]', 'e2e@test.local');
   const rate = s.locator('input[name=rate]').first(); if (await rate.count()) await rate.check();
@@ -115,7 +118,7 @@ await step('glas u aplikaciji (WebRTC, lažni mikrofon pregledača): pozdrav + o
 await step('glas na sajtu: uključivanje u Website Builder-u + lokalna objava', async () => {
   await openBiz('Salon Lavanda'); await go('sajt'); await page.waitForSelector('text=Recite šta da promenim', { timeout: 8000 });
   await page.locator('textarea').first().fill('uključi glasovni asistent'); await page.click('button:has-text("Primeni")'); await page.waitForTimeout(1200);
-  await page.click('[role=tab]:has-text("Podešavanja")'); const cb = page.locator('label:has-text("Glasovni asistent na sajtu") input'); if (!(await cb.isChecked())) { await cb.check(); await page.waitForTimeout(1000); }
+  await page.click('[role=tab]:has-text("Podešavanja")'); const cb = page.locator('label:has-text("Glasovni asistent na sajtu") input'); if (!(await cb.isChecked())) { await cb.click(); await page.waitForFunction(() => [...document.querySelectorAll('label')].find((l) => l.textContent?.includes('Glasovni asistent na sajtu'))?.querySelector('input')?.checked, null, { timeout: 8000 }); }
   await page.click('[role=tab]:has-text("Uređivanje"), [role=tab]:first-child').catch(() => {}); await page.click('button:has-text("Objavi nacrt")'); await page.waitForTimeout(1500);
   const html = await (await page.request.get(`${SITES}/s/salon-lavanda/`)).text(); assert(html.includes('data-voice'), 'dugme za glas nije na objavljenom sajtu');
 });

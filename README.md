@@ -2,7 +2,74 @@
 
 **Moj Menadžer** — AI operativni sistem za mala preduzeća (početno tržište: Srbija).
 
-> Status: **Faza 1 — dokumentacija (nacrt)**. Kod aplikacije još ne postoji. Ništa nije objavljeno, nijedan plaćeni servis nije aktiviran.
+> Status: **lokalni MVP — implementiran i testiran, radi samo na `localhost`.** Ništa nije javno objavljeno, nijedan plaćeni servis nije aktiviran, svi spoljni kanali i plaćanja su **simulatori**, a svi podaci su sintetički. Detalji: [docs/STATUS.md](docs/STATUS.md).
+
+## Šta je u repozitorijumu
+
+| Putanja | Sadržaj |
+|---|---|
+| `apps/server` | API (Fastify 5, TypeScript), PostgreSQL migracije sa RLS, agenti, action gateway, host generisanih sajtova (:4100), simulator plaćanja, testovi (`test/`) |
+| `apps/web` | Aplikacija za vlasnika (React 19): 15 sekcija, svetla/tamna tema, prilagođeno telefonu |
+| `services/voice` | Glasovni servis (Python, aiortc WebRTC, Silero VAD, espeak-ng TTS, STT adapter) |
+| `tests/e2e` | E2E testovi u pregledaču (Playwright + Chromium) |
+| `scripts` | `setup.sh`, `dev.sh`, `db.sh`, `voice*.sh`, `check-secrets.sh` |
+
+## Pokretanje (lokalno)
+
+Potrebno: Node.js ≥ 22, pnpm 10, PostgreSQL 16 binarni fajlovi (`initdb`, `pg_ctl`, `psql` u `PATH`), OpenSSL. Za glas (opciono): Python ≥ 3.11 i `espeak-ng`.
+
+```bash
+bash scripts/setup.sh
+```
+
+`setup.sh` pravi `.env` sa nasumičnim tajnama, instalira zavisnosti, pokreće lokalnu bazu (127.0.0.1:54329), primenjuje migracije i ubacuje sintetičke demo podatke.
+
+```bash
+pnpm voice:setup
+```
+
+(Opciono) instalira glasovni servis u `services/voice/.venv` — samo PyPI paketi, bez Hugging Face-a.
+
+```bash
+pnpm dev
+```
+
+Pokreće bazu, API (:4000), host sajtova (:4100), glasovni servis (:4300, ako je instaliran) i Vite (:5173). Ctrl+C zaustavlja sve.
+
+Otvorite http://localhost:5173 (ili http://localhost:4000 posle `pnpm build`). Demo sajtovi: http://localhost:4100/s/salon-lavanda/, `/s/basta-i-dom/`, `/s/ucionica-plus/`.
+
+### Demo nalozi (sintetički, postoje samo u lokalnoj bazi)
+
+| Nalog | Lozinka | Namena |
+|---|---|---|
+| `demo@mojmenadzer.local` | `Demo-lozinka-2026!` | 3 sintetička biznisa (Salon Lavanda — usluge; Bašta i Dom — fizička prodavnica; Učionica Plus — digitalni proizvodi) |
+| `drugi@mojmenadzer.local` | `Demo-lozinka-2026!` | Drugi vlasnik (Restoran Kod Mosta) — za proveru izolacije podataka |
+
+### Testovi
+
+| Komanda | Šta proverava |
+|---|---|
+| `pnpm test` | Unit + integracioni testovi servera (zasebna baza `moj_menadzer_test`; skripta odbija bazu čije ime ne završava na `_test`) |
+| `pnpm test:voice` | Python unit testovi + E2E WebRTC test glasovnog servisa (zaustavite `pnpm voice` pre toga) |
+| `pnpm test:e2e` | Pregledač (Chromium): prijava, 15 sekcija, odobrenja, Website Builder, korpa → simulator plaćanja, chat i glas na sajtu, tema, telefon, hitno zaustavljanje, izolacija. Zahteva pokrenut stek i `pnpm build` |
+| `pnpm typecheck` | TypeScript provere |
+| `pnpm check:secrets` | Provera da nijedna tajna ili medijski fajl nisu za commit |
+
+Za čist E2E: `pnpm db:reset && pnpm migrate && pnpm seed`, pa `pnpm build` i `pnpm start` (+ `pnpm voice`).
+
+### Promenljive okruženja (`.env`, nikad se ne commit-uje)
+
+| Promenljiva | Značenje |
+|---|---|
+| `MM_PG_PORT`, `MM_PG_ADMIN_PASSWORD`, `MM_DB_OWNER_PASSWORD`, `MM_DB_APP_PASSWORD`, `MM_DB_NAME`, `MM_DB_TEST_NAME` | Lokalni PostgreSQL (vlasnik šeme i aplikaciona uloga bez zaobilaženja RLS-a) |
+| `MM_MASTER_KEY` | 32-bajtni ključ (base64) za AES-256-GCM šifrovanje tajni integracija |
+| `MM_PAYMENT_SIM_SECRET` | HMAC tajna za potpis webhook-ova simulatora plaćanja |
+| `MM_VOICE_TOKEN` | Zajednički token API ↔ glasovni servis |
+| `MM_API_PORT`, `MM_SITES_PORT`, `MM_VOICE_PORT`, `MM_WEB_ORIGIN`, `MM_SITES_ORIGIN` | Portovi i dozvoljeni origin-i (samo localhost) |
+| `MM_OLLAMA_URL` | Opcioni lokalni model (prihvata se samo localhost URL) |
+| `MM_STORAGE_DIR` | Lokalni direktorijum za fajlove (van web root-a, ignorisan u Git-u) |
+| `MM_VOICE_STT_CMD` / `MM_VOICE_TTS_CMD` | Opcione lokalne komande za STT/TTS (podrazumevano: STT nije aktivan, TTS = espeak-ng) |
+| `MM_VOICE_REPROMPT_S`, `MM_VOICE_HANGUP_S`, `MM_VOICE_MAX_SESSIONS`, `MM_VOICE_ESPEAK_VOICE`, `MM_VOICE_ESPEAK_SPEED`, `MM_VOICE_VAD_MODEL` | Podešavanja glasa (tišina → ponovni upit / kraj, ograničenje sesija, glas i brzina espeak-a, putanja VAD modela) |
 
 ## Dokumentacija
 
