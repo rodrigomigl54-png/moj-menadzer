@@ -21,6 +21,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+          package-manager-cache: false # pnpm is installed by scripts/preview/install.sh
       - name: Instalacija (isti skript kao online pregled)
         run: bash scripts/preview/install.sh
       - name: TypeScript provera
