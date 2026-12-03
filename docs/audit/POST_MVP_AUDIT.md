@@ -59,7 +59,8 @@ Izvori (proveravani 2026-12-03):
 | `57611d5` | Build + testovi (job 144503876554) | ✅ typecheck; secret scan; **server 108/108**; glas unit **16/16**; glas E2E **17/17**; pregledač E2E **18/18** |
 | `58f3de6` | Devcontainer (job 144508855299) | ✅ `onCreateCommand` (apt, baza, migracije, demo podaci, glas, build) → `postStartCommand` → health `online-preview`, prijava 200, sajt „Salon Lavanda", aplikacija → **„DEVCONTAINER OK"** |
 | `58f3de6` | Build + testovi (job 144508854685) | ❌ `setup-node@v5` je tražio `pnpm` pre instalacije (automatski keš). Ispravljeno u `78d52d4` |
-| `78d52d4` | Oba posla | vidi §3.3 |
+| `78d52d4` | Oba posla | Devcontainer ✅; testovi prekinuti jer je stigao noviji push (`cancel-in-progress`) |
+| `18ac750` | Oba posla | ✅ vidi §3.3 |
 
 ### 3.2 Lokalno (razvojno okruženje u oblaku, ne korisnikov računar)
 
@@ -74,7 +75,12 @@ Izvori (proveravani 2026-12-03):
 
 ### 3.3 Poslednje CI pokretanje
 
-<!-- CI-RESULT -->
+Commit `18ac750`, 2026-12-03, oba posla ✅:
+
+| Posao | Job | Rezultat |
+|---|---|---|
+| Build + testovi | 144513539206 | typecheck (server + web) ✅; secret scan OK; **server 110/110** (8 fajlova); glas unit **16/16**; glas E2E **17 prošlo / 0 palo**; pregledač E2E **18 prošlo / 0 palo / 0 preskočeno** |
+| Online pregled (devcontainer) | 144513540181 | Instalacija + pokretanje kao u Codespaces-u → **„DEVCONTAINER OK: API, prijava, sajt i aplikacija odgovaraju"** |
 
 ## 4. Novi regresioni testovi u ovom auditu
 
