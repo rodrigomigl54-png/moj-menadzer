@@ -9,7 +9,11 @@ SUDO=""; [ "$(id -u)" = 0 ] || SUDO="sudo"
 pkgs=()
 ls /usr/lib/postgresql/*/bin/initdb >/dev/null 2>&1 || command -v initdb >/dev/null || pkgs+=(postgresql)
 command -v espeak-ng >/dev/null || pkgs+=(espeak-ng)
-python3 -c 'import ensurepip' >/dev/null 2>&1 || pkgs+=(python3-venv)
+command -v openssl >/dev/null || pkgs+=(openssl)
+command -v curl >/dev/null || pkgs+=(curl)
+command -v pkill >/dev/null || pkgs+=(procps)
+command -v python3 >/dev/null || pkgs+=(python3)
+{ command -v python3 >/dev/null && python3 -c 'import ensurepip' >/dev/null 2>&1; } || pkgs+=(python3-venv)
 if [ ${#pkgs[@]} -gt 0 ]; then
   log "apt: ${pkgs[*]}"
   $SUDO apt-get update -qq

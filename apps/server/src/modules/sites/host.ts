@@ -50,7 +50,7 @@ export async function buildSiteHost(): Promise<FastifyInstance> {
   });
   app.setErrorHandler((err, _req, reply) => {
     const status = err instanceof AppError ? err.status : (err as any).statusCode && (err as any).statusCode < 500 ? (err as any).statusCode : 500;
-    if (status >= 500) console.error('[site-host]', err);
+    if (status >= 500 && !(err instanceof AppError)) console.error('[site-host]', err); // expected AppErrors (e.g. 503 paused) are not logged as crashes
     reply.code(status).send({ error: err instanceof AppError ? err.code : 'error', message: status >= 500 ? 'Došlo je do greške.' : (err as Error).message });
   });
 

@@ -17,8 +17,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - name: Instalacija (isti skript kao online pregled)
@@ -45,10 +45,30 @@ jobs:
         run: node tests/e2e/run.mjs
       - name: Snimci ekrana i logovi
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: e2e-rezultati
           path: |
             test-results/e2e/
             .local/*.log
           retention-days: 7
+
+  devcontainer:
+    name: Online pregled — isti devcontainer kao Codespaces
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: Izgradi .devcontainer, pokreni preview skripte i proveri aplikaciju iznutra
+        uses: devcontainers/ci@v0.3
+        with:
+          push: never
+          runCmd: |
+            set -e
+            for i in $(seq 1 90); do curl -sf http://127.0.0.1:4000/api/health >/dev/null && break; sleep 2; done
+            curl -sf http://127.0.0.1:4000/api/health
+            echo
+            test "$(curl -s -o /dev/null -w '%{http_code}' -H 'x-mm-csrf: 1' -H 'origin: http://localhost:4000' -H 'content-type: application/json' -d '{"email":"demo@mojmenadzer.local","password":"Demo-lozinka-2026!"}' http://127.0.0.1:4000/api/auth/login)" = 200
+            curl -sf http://127.0.0.1:4100/s/salon-lavanda/ | grep -q 'Salon Lavanda'
+            curl -sf http://127.0.0.1:4000/ | grep -qi '<div id="root"'
+            echo "DEVCONTAINER OK: API, prijava, sajt i aplikacija odgovaraju"

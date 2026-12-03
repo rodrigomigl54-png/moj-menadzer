@@ -42,3 +42,33 @@ describe('tenant isolation', () => {
     expect(factsB.some((f) => JSON.stringify(f.value).includes('Šišanje'))).toBe(false);
   });
 });
+
+describe('database security posture (security audit regression)', () => {
+  it('every business-scoped table has RLS + a policy; only the 4 documented global tables lack RLS; app role cannot bypass RLS', async () => {
+    const { withGlobal } = await import('../src/db/tenant.js');
+    const rows = await withGlobal(async (db) => (await db.query(`
+      SELECT c.relname AS t, c.relrowsecurity AS rls, (SELECT count(*)::int FROM pg_policy p WHERE p.polrelid = c.oid) AS policies,
+             EXISTS (SELECT 1 FROM pg_attribute a WHERE a.attrelid = c.oid AND a.attname = 'business_id' AND NOT a.attisdropped) AS scoped
+      FROM pg_class c WHERE c.relkind = 'r' AND c.relnamespace = 'public'::regnamespace`)).rows);
+    expect(rows.length).toBeGreaterThanOrEqual(50);
+    for (const r of rows.filter((x: any) => x.scoped)) { expect(r.rls, r.t).toBe(true); expect(r.policies, r.t).toBeGreaterThan(0); }
+    expect(rows.filter((x: any) => !x.rls).map((x: any) => x.t).sort()).toEqual(['industry_knowledge', 'owners', 'schema_migrations', 'sessions']);
+    expect(rows.find((x: any) => x.t === 'businesses').rls).toBe(true);
+    const role = await withGlobal(async (db) => (await db.query("SELECT rolsuper, rolbypassrls FROM pg_roles WHERE rolname = current_user")).rows[0]);
+    expect(role).toEqual({ rolsuper: false, rolbypassrls: false });
+    const priv = await withGlobal(async (db) => (await db.query(`SELECT has_table_privilege(current_user, 'schema_migrations', 'SELECT') s, has_table_privilege(current_user, 'schema_migrations', 'INSERT') i,
+      has_table_privilege(current_user, 'industry_knowledge', 'INSERT') k, has_table_privilege(current_user, 'audit_events', 'UPDATE') au, has_table_privilege(current_user, 'audit_events', 'DELETE') ad`)).rows[0]);
+    expect(priv).toEqual({ s: false, i: false, k: false, au: false, ad: false });
+  });
+  it('a tenant context cannot read or write another business even with a forged business_id in the query', async () => {
+    const { withTenant } = await import('../src/db/tenant.js');
+    const { newOwner, newBusiness } = await import('./helpers.js');
+    const A = await newOwner(); const a = await newBusiness(A, { name: 'RLS A', modes: ['service'], industry: 'beauty' });
+    const B = await newOwner(); const b = await newBusiness(B, { name: 'RLS B', modes: ['service'], industry: 'beauty' });
+    const seen = await withTenant({ businessId: a.id }, async (db) => (await db.query('SELECT count(*)::int n FROM customers WHERE business_id = $1', [b.id])).rows[0].n);
+    expect(seen).toBe(0);
+    await expect(withTenant({ businessId: a.id }, (db) => db.query("INSERT INTO tasks(business_id, kind, title) VALUES ($1, 'todo', 'ubačeno u tuđi biznis')", [b.id]))).rejects.toThrow(/row-level security/);
+    const aId = (await A.get('/api/auth/me')).body.id as string; expect(aId).toBeTruthy();
+    await expect(withTenant({ businessId: b.id, ownerId: aId }, async () => 1)).rejects.toMatchObject({ status: 404 });
+  });
+});

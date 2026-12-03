@@ -16,7 +16,8 @@ async function createSession(ownerId: string, req: FastifyRequest, reply: Fastif
   await withGlobal((db) => db.query(
     `INSERT INTO sessions(owner_id, token_hash, expires_at, ip, user_agent) VALUES ($1,$2, now() + make_interval(hours => $3), $4, $5)`,
     [ownerId, sha256(token), config.session.ttlHours, req.ip, String(req.headers['user-agent'] ?? '').slice(0, 200)]));
-  reply.setCookie(COOKIE, token, { path: '/', httpOnly: true, sameSite: 'strict', secure: false, maxAge: config.session.ttlHours * 3600 });
+  reply.setCookie(COOKIE, token, { path: '/', httpOnly: true, sameSite: 'strict', secure: config.apiOrigin.startsWith('https://'), // Secure whenever the browser reaches the app over HTTPS (e.g. online preview)
+    maxAge: config.session.ttlHours * 3600 });
 }
 
 /** Resolve session cookie → req.auth (idle timeout + absolute expiry). */

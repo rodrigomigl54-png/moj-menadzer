@@ -33,6 +33,7 @@ describe('auth & API protection', () => {
     const r = await app.inject({ method: 'POST', url: '/api/auth/register', headers: { 'content-type': 'application/json', 'x-mm-csrf': '1', origin: config.webOrigin }, payload: JSON.stringify({ email, password: PASSWORD, displayName: 'A' }) });
     const c = String(r.headers['set-cookie']);
     expect(c).toMatch(/HttpOnly/i); expect(c).toMatch(/SameSite=Strict/i);
+    expect(c).toMatch(/;\s*Secure/i); // test env sets an https MM_API_ORIGIN (like the online preview)
     const cookie = c.split(';')[0];
     await app.inject({ method: 'POST', url: '/api/auth/logout', headers: { cookie, 'x-mm-csrf': '1', origin: config.webOrigin } });
     const me = await app.inject({ method: 'GET', url: '/api/auth/me', headers: { cookie } });
