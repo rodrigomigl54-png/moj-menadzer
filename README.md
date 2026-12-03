@@ -4,6 +4,8 @@
 
 > Status: **lokalni MVP — implementiran i testiran, radi samo na `localhost`.** Ništa nije javno objavljeno, nijedan plaćeni servis nije aktiviran, svi spoljni kanali i plaćanja su **simulatori**, a svi podaci su sintetički. Detalji: [docs/STATUS.md](docs/STATUS.md).
 
+> **Online pregled (bez instalacije):** otvorite [ovaj link](https://codespaces.new/rodrigomigl54-png/moj-menadzer?ref=claude/nice-cray-fodtt3&quickstart=1) dok ste prijavljeni na GitHub. Uputstvo i demo nalog su u [docs/PREVIEW.md](docs/PREVIEW.md). Rezultati audita posle MVP-a su u [docs/audit/POST_MVP_AUDIT.md](docs/audit/POST_MVP_AUDIT.md).
+
 ## Šta je u repozitorijumu
 
 | Putanja | Sadržaj |
@@ -14,7 +16,7 @@
 | `tests/e2e` | E2E testovi u pregledaču (Playwright + Chromium) |
 | `scripts` | `setup.sh`, `dev.sh`, `db.sh`, `voice*.sh`, `check-secrets.sh` |
 
-## Pokretanje (lokalno)
+## Pokretanje (lokalno, za programere — nije potrebno za pregled)
 
 Potrebno: Node.js ≥ 22, pnpm 10, PostgreSQL 16 binarni fajlovi (`initdb`, `pg_ctl`, `psql` u `PATH`), OpenSSL. Za glas (opciono): Python ≥ 3.11 i `espeak-ng`.
 

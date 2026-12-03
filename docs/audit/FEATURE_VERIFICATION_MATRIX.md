@@ -38,7 +38,7 @@
 | AI modeli i glas (`modeli`) | 🟡 | E2E „glas u aplikaciji", `modules.test.ts` | Nedostupni modeli prikazani kao „nije aktivan". Nema LLM-a ni STT-a |
 | Bezbednost i podešavanja (`podesavanja`) | ✅ | E2E „hitno zaustavljanje", `auth.test.ts` | Sesije, audit, pravila dozvola, hitno zaustavljanje |
 | Svetla/tamna tema | ✅ | E2E „tamna tema" | |
-| Responsive (desktop / tablet / telefon) | ✅ | E2E „responsive: telefon (390px)" | Bez horizontalnog skrola na telefonu; tablet (820 px) proveren u pregledu sajta |
+| Responsive (desktop / tablet / telefon) | ✅ | E2E „responsive: telefon (390px)" | Bez horizontalnog skrola na telefonu; tablet (820 px) proveren snimcima ekrana aplikacije i sajta |
 
 ## 2. Website Builder
 

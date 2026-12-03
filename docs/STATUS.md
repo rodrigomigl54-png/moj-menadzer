@@ -3,8 +3,9 @@
 | Field | Value |
 |---|---|
 | Last updated | 2026-12-03 |
-| Current phase | **Local MVP implemented and tested** (autonomous MVP directive) → awaiting owner analysis |
-| Deployment | **None.** Runs only on `localhost`. Nothing published, no real accounts, no paid service. |
+| Current phase | **MVP implemented, audited and tested** (post-MVP audit) → awaiting owner review of the online preview |
+| Deployment | **No production deployment.** Online preview via GitHub Codespaces (on demand, private to the owner, synthetic data only) — see [`PREVIEW.md`](PREVIEW.md). No real accounts, no paid service. |
+| Audit | [`audit/POST_MVP_AUDIT.md`](audit/POST_MVP_AUDIT.md) and the other documents in [`audit/`](audit/) |
 
 ## Phase progress
 
@@ -20,7 +21,7 @@
 
 | Area | State |
 |---|---|
-| Backend API (`apps/server`) | Fastify 5 + TypeScript, PostgreSQL 16 with RLS on 46/50 tables, 2 migrations |
+| Backend API (`apps/server`) | Fastify 5 + TypeScript, PostgreSQL 16 with RLS on 46/50 tables, 3 migrations |
 | Owner app (`apps/web`) | React 19, 15 sections, light/dark, responsive (390 px+) |
 | Generated sites | Local host on :4100 (`/s/<slug>/`), secret draft previews (`/p/<token>/`), strict CSP |
 | Voice (`services/voice`) | Python aiortc WebRTC, Silero VAD (ONNX), espeak-ng TTS, STT adapter **not active** |
@@ -28,11 +29,11 @@
 | Connectors | 8 simulated channels (WhatsApp, Instagram, Facebook, TikTok, email, web chat, web voice, web forms) |
 | Payments | Local simulator only; no card fields exist anywhere |
 
-## Test results (2026-12-03, last full run)
+## Test results (2026-12-03, last full run; the same suites run in GitHub Actions on every push — see `audit/POST_MVP_AUDIT.md` §3)
 
 | Suite | Command | Result |
 |---|---|---|
-| Server unit + integration (vitest, isolated `_test` DB) | `pnpm test` | **107 passed / 0 failed** (8 files) |
+| Server unit + integration (vitest, isolated `_test` DB) | `pnpm test` | **110 passed / 0 failed** (8 files; also run in GitHub Actions CI) |
 | Voice unit (Python unittest) | part of `pnpm test:voice` | **16 passed / 0 failed** |
 | Voice end-to-end (real WebRTC client → API → voice service) | `pnpm test:voice` | **17 passed / 0 failed** |
 | Browser E2E (Playwright + Chromium, fake microphone) | `pnpm test:e2e` | **18 passed / 0 failed / 0 skipped** |
