@@ -33,7 +33,18 @@ function applyTheme(t: string) {
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
 }
 
+function PreviewBanner() {
+  const [h, setH] = useState<{ mode?: string } | null>(null);
+  useEffect(() => { fetch('/api/health').then((r) => r.json()).then(setH).catch(() => {}); }, []);
+  if (h?.mode !== 'online-preview') return null;
+  return <div className="demobar" role="note">DEMO / ONLINE PREGLED — samo sintetički podaci. Kanali, plaćanja i objave su simulirani; ništa se ne šalje stvarnim kupcima.</div>;
+}
+
 export function App() {
+  return <><PreviewBanner /><AppInner /></>;
+}
+
+function AppInner() {
   const [me, setMe] = useState<Me | null | undefined>(undefined);
   const loadMe = () => api<Me>('/api/auth/me').then((m) => { setMe(m); applyTheme(m.theme); }).catch(() => setMe(null));
   useEffect(() => { applyTheme('system'); loadMe(); }, []);

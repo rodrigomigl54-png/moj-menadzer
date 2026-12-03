@@ -41,7 +41,7 @@ function limit(req: FastifyRequest, bucket: string, max: number) { if (!rateLimi
 export async function buildSiteHost(): Promise<FastifyInstance> {
   const app = Fastify({ logger: false, bodyLimit: 64 * 1024, trustProxy: false });
   const siteJs = await readFile(resolve(ROOT_DIR, 'apps/server/public/site.js'), 'utf8');
-  const apiOrigin = `http://localhost:${config.apiPort}`;
+  const apiOrigin = config.apiOrigin;
 
   app.addHook('onSend', async (_req, reply, payload) => {
     reply.header('x-content-type-options', 'nosniff').header('referrer-policy', 'strict-origin-when-cross-origin').header('permissions-policy', 'camera=(), geolocation=(), microphone=(self)')

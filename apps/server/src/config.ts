@@ -45,6 +45,10 @@ export const config = {
   voicePort: Number(process.env.MM_VOICE_PORT ?? 4300),
   webOrigin: process.env.MM_WEB_ORIGIN ?? 'http://localhost:5173',
   sitesOrigin: process.env.MM_SITES_ORIGIN ?? 'http://localhost:4100',
+  /** Public origin of the API/app as the browser sees it (differs from localhost behind an HTTPS port-forwarding proxy such as Codespaces). */
+  apiOrigin: process.env.MM_API_ORIGIN ?? `http://localhost:${Number(process.env.MM_API_PORT ?? 4000)}`,
+  /** Set to e.g. "codespaces" for the online demo preview: shows a DEMO banner and explains transport limits. Never enables anything real. */
+  preview: (process.env.MM_PREVIEW ?? '').trim(),
   ollamaUrl: process.env.MM_OLLAMA_URL ?? 'http://127.0.0.1:11434',
   storageDir: resolve(ROOT_DIR, process.env.MM_STORAGE_DIR ?? '.local/storage', isTest ? 'test' : ''),
   session: { ttlHours: 24 * 7, idleHours: 24, reauthMinutes: 15 },

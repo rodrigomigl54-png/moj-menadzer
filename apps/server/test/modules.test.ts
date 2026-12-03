@@ -130,3 +130,19 @@ describe('customers & data rights', () => {
     expect(config.isTest).toBe(true);
   });
 });
+
+describe('online preview mode', () => {
+  it('health reports local mode by default and preview mode when MM_PREVIEW is set; voice status explains the WebRTC limit', async () => {
+    const { config } = await import('../src/config.js');
+    const { getApp } = await import('./helpers.js');
+    const app = await getApp();
+    expect((await app.inject({ method: 'GET', url: '/api/health' })).json().mode).toBe('local-mvp');
+    const prev = config.preview; (config as any).preview = 'codespaces';
+    try {
+      const h = (await app.inject({ method: 'GET', url: '/api/health' })).json();
+      expect(h.mode).toBe('online-preview'); expect(h.syntheticDataOnly).toBe(true);
+      const { voiceStatus } = await import('../src/modules/voice/voice.js');
+      expect((await voiceStatus() as any).previewNote).toMatch(/UDP/);
+    } finally { (config as any).preview = prev; }
+  });
+});

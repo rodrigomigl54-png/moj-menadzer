@@ -50,6 +50,7 @@ function VoicePanel() {
   const sendText = () => { if (!text.trim() || dc.current?.readyState !== 'open') return; dc.current.send(JSON.stringify({ type: 'text', text })); setText(''); };
   const v = st.data;
   return <div className="card"><h2>Glasovni asistent (WebRTC, u aplikaciji)</h2>
+    {v?.previewNote && <p className="notice warn" role="note">{v.previewNote}</p>}
     {!v ? <Loading /> : !v.running ? <div className="notice warn">Glasovni servis nije pokrenut. {v.reason}</div> : <ul className="small">
       <li>VAD (detekcija govora): {v.vad?.available ? `aktivan — ${v.vad.label}` : `nije aktivan (${v.vad?.reason})`}</li>
       <li>STT (prepoznavanje govora): {v.stt?.available ? v.stt.label : <><Pill s="disabled">nije aktivno</Pill> {v.stt?.reason}</>}</li>

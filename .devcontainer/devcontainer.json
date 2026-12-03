@@ -1,0 +1,23 @@
+{
+  // Moj Menadžer — ONLINE DEMO PREVIEW in GitHub Codespaces (synthetic data only, nothing real is connected).
+  // First start: ~5 minutes (installs PostgreSQL, Node/Python deps, seeds demo data). Later starts: ~1 minute.
+  "name": "Moj Menadžer — online demo pregled",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": { "version": "22" }
+  },
+  "hostRequirements": { "cpus": 2, "memory": "4gb" },
+  "onCreateCommand": "bash scripts/preview/install.sh",
+  "postStartCommand": "bash scripts/preview/start.sh",
+  "forwardPorts": [4000, 4100],
+  "portsAttributes": {
+    "4000": { "label": "Moj Menadžer — aplikacija", "onAutoForward": "openBrowser" },
+    "4100": { "label": "Generisani sajtovi (demo host)", "onAutoForward": "silent" },
+    "4300": { "label": "Glasovni servis (interno)", "onAutoForward": "ignore" },
+    "54329": { "label": "PostgreSQL (interno)", "onAutoForward": "ignore" }
+  },
+  "otherPortsAttributes": { "onAutoForward": "ignore" },
+  "customizations": {
+    "codespaces": { "openFiles": ["docs/PREVIEW.md"] }
+  }
+}

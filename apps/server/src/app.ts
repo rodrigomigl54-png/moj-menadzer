@@ -24,7 +24,7 @@ import { modelRoutes } from './modules/ai/models.js';
 import { managerRoutes } from './modules/ai/manager.js';
 import { voiceRoutes } from './modules/voice/voice.js';
 
-const ALLOWED_ORIGINS = () => new Set([config.webOrigin, `http://localhost:${config.apiPort}`, `http://127.0.0.1:${config.apiPort}`, 'http://localhost:5173', 'http://127.0.0.1:5173']);
+const ALLOWED_ORIGINS = () => new Set([config.webOrigin, config.apiOrigin, `http://localhost:${config.apiPort}`, `http://127.0.0.1:${config.apiPort}`, 'http://localhost:5173', 'http://127.0.0.1:5173']);
 const MIME: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.json': 'application/json', '.woff2': 'font/woff2' };
 
 export async function buildApp(): Promise<FastifyInstance> {
@@ -64,7 +64,7 @@ export async function buildApp(): Promise<FastifyInstance> {
     return reply.code(500).send({ error: 'internal', message: 'Došlo je do greške na serveru. Detalji su zabeleženi.' });
   });
 
-  app.get('/api/health', async () => ({ ok: true, mode: 'local-mvp', time: new Date().toISOString() }));
+  app.get('/api/health', async () => ({ ok: true, mode: config.preview ? 'online-preview' : 'local-mvp', preview: config.preview || null, syntheticDataOnly: true, time: new Date().toISOString() }));
   for (const r of [authRoutes, businessRoutes, brainRoutes, customerRoutes, inboxRoutes, connectorRoutes, governanceRoutes, commerceRoutes, paymentSimRoutes, siteRoutes,
     automationRoutes, learningRoutes, marketingRoutes, reportRoutes, modelRoutes, managerRoutes, voiceRoutes]) r(app);
 

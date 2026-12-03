@@ -90,6 +90,8 @@ describe('e-commerce checkout & simulated payments', () => {
       address: { street: 'Test ulica 5', city: 'Testgrad', postalCode: '11000' }, paymentMethod: 'card_sim', acceptTerms: true });
     expect(r.statusCode).toBe(200);
     payRef = /pay-sim\/(simpay_[\w-]+)/.exec(r.json().next)![1];
+    // regression: the pay-sim link must use the public API origin (behind an HTTPS proxy it is not localhost)
+    expect(r.json().next.startsWith('https://preview-4000.example.test/pay-sim/')).toBe(true);
     const page = await app.inject({ method: 'GET', url: `/pay-sim/${payRef}` });
     expect(page.body).toMatch(/SIMULACIJA/);
     expect(page.body).not.toMatch(/name="(card|cardnumber|cvv|cvc|exp)/i);
