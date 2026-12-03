@@ -5,6 +5,8 @@ cd "$(dirname "$0")/.."
 set -a; [ -f .env ] && source .env; set +a
 PORT="${MM_PG_PORT:-54329}"
 DATA="$PWD/.local/pgdata"; SOCK="$PWD/.local/pgsock"; LOG="$PWD/.local/postgres.log"
+# Unix socket paths are limited to 107 bytes; deep checkouts fall back to a short per-checkout directory in /tmp.
+[ ${#SOCK} -le 90 ] || SOCK="/tmp/mm-pgsock-$(printf %s "$PWD" | md5sum | cut -c1-10)"
 PGBIN="$(ls -d /usr/lib/postgresql/*/bin 2>/dev/null | sort -V | tail -1)"
 [ -x "$PGBIN/initdb" ] || PGBIN="$(dirname "$(command -v initdb)")"
 as_pg() { if [ "$(id -u)" = "0" ]; then runuser -u postgres -- "$@"; else "$@"; fi; }
@@ -19,6 +21,7 @@ init() {
 }
 start() {
   [ -f "$DATA/PG_VERSION" ] || init
+  mkdir -p "$SOCK"; [ "$(id -u)" = "0" ] && chown postgres "$SOCK"
   if as_pg "$PGBIN/pg_ctl" -D "$DATA" status >/dev/null 2>&1; then echo "postgres already running on $PORT"; else
     as_pg "$PGBIN/pg_ctl" -D "$DATA" -l "$LOG" -w -o "-p $PORT -k $SOCK -c listen_addresses=127.0.0.1" start >/dev/null
     echo "postgres started on 127.0.0.1:$PORT"

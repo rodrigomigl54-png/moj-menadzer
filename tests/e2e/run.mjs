@@ -4,7 +4,8 @@
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 const require = createRequire(import.meta.url);
-let pw; try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/lib/node_modules/playwright'); }
+import { execSync } from 'node:child_process';
+let pw; try { pw = require('playwright'); } catch { pw = require(`${execSync('npm root -g').toString().trim()}/playwright`); } // CI installs Playwright globally
 const { chromium } = pw;
 
 const APP = process.env.MM_E2E_APP ?? 'http://localhost:4000';

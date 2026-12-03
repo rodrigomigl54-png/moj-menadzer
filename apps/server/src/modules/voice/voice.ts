@@ -15,7 +15,7 @@ const voiceBase = () => `http://127.0.0.1:${config.voicePort}`;
 export const PREVIEW_VOICE_NOTE = 'Online pregled (GitHub Codespaces) prosleđuje samo HTTP(S) saobraćaj, a WebRTC zvuk koristi UDP. Zato se glasovna veza ovde verovatno neće uspostaviti. Interfejs je vidljiv; zvuk, VAD, prekidanje i tišina su testirani automatski (CI).';
 export async function voiceStatus() {
   const r0 = await voiceStatusRaw();
-  return config.preview ? { ...r0, previewNote: PREVIEW_VOICE_NOTE } : r0;
+  return config.preview === 'codespaces' ? { ...r0, previewNote: PREVIEW_VOICE_NOTE } : r0;
 }
 async function voiceStatusRaw() {
   try {
