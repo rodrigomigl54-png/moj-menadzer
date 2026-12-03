@@ -1,5 +1,5 @@
 import { escapeHtml as e, formatMoney } from '../../lib/text.js';
-import { DAY_SR, type BrainSnapshot } from '../brain/brain.js';
+import { DAY_SR, type BrainSnapshot } from '../brain/snapshot.js';
 import { FONT_STACKS, artSvg, mix } from './design.js';
 import type { SiteDoc, Section, Page } from './schema.js';
 

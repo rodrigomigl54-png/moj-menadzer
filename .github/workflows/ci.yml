@@ -1,10 +1,10 @@
 # CI: proves the MVP builds and passes all tests from a clean GitHub checkout (cloud, non-root).
-# Free GitHub-hosted runner minutes only. No secrets used; all data is synthetic and generated at runtime.
+# No secrets used; all data is synthetic and generated at runtime.
+# BUDŽET 0 $: repozitorijum je privatan, pa bi svako pokretanje trošilo uključene Actions minute.
+# Zato se CI NE pokreće automatski (ni na push ni na pull request) — samo ručno (workflow_dispatch),
+# i to samo kada vlasnik to odobri. Isti testovi se pokreću i van GitHub-a.
 name: CI
 on:
-  push:
-    branches: [claude/nice-cray-fodtt3, main]
-  pull_request:
   workflow_dispatch:
 permissions:
   contents: read

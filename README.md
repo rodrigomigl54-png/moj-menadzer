@@ -4,14 +4,14 @@
 
 > Status: **lokalni MVP — implementiran i testiran, radi samo na `localhost`.** Ništa nije javno objavljeno, nijedan plaćeni servis nije aktiviran, svi spoljni kanali i plaćanja su **simulatori**, a svi podaci su sintetički. Detalji: [docs/STATUS.md](docs/STATUS.md).
 
-> **Online pregled (bez instalacije):** otvorite [ovaj link](https://codespaces.new/rodrigomigl54-png/moj-menadzer?ref=claude/nice-cray-fodtt3&quickstart=1) dok ste prijavljeni na GitHub. Uputstvo i demo nalog su u [docs/PREVIEW.md](docs/PREVIEW.md). Rezultati audita posle MVP-a su u [docs/audit/POST_MVP_AUDIT.md](docs/audit/POST_MVP_AUDIT.md).
+> **Demo u pregledaču (Faza 1):** statički demo sa 7 osnovnih modula (bez backend-a, podaci samo u pregledaču, sintetički) — opis, status objave na GitHub Pages i ograničenja: [docs/DEMO_GITHUB_PAGES.md](docs/DEMO_GITHUB_PAGES.md). Planirana adresa: `https://rodrigomigl54-png.github.io/moj-menadzer/` (još nije objavljeno — repozitorijum je privatan). Raniji Codespaces pregled ([docs/PREVIEW.md](docs/PREVIEW.md)) se više ne koristi. Audit posle MVP-a: [docs/audit/POST_MVP_AUDIT.md](docs/audit/POST_MVP_AUDIT.md).
 
 ## Šta je u repozitorijumu
 
 | Putanja | Sadržaj |
 |---|---|
 | `apps/server` | API (Fastify 5, TypeScript), PostgreSQL migracije sa RLS, agenti, action gateway, host generisanih sajtova (:4100), simulator plaćanja, testovi (`test/`) |
-| `apps/web` | Aplikacija za vlasnika (React 19): 15 sekcija, svetla/tamna tema, prilagođeno telefonu |
+| `apps/web` | Aplikacija za vlasnika (React 19): 15 sekcija, svetla/tamna tema, prilagođeno telefonu; `src/demo` + `demo/` — statički demo za GitHub Pages |
 | `services/voice` | Glasovni servis (Python, aiortc WebRTC, Silero VAD, espeak-ng TTS, STT adapter) |
 | `tests/e2e` | E2E testovi u pregledaču (Playwright + Chromium) |
 | `scripts` | `setup.sh`, `dev.sh`, `db.sh`, `voice*.sh`, `check-secrets.sh` |
@@ -54,6 +54,8 @@ Otvorite http://localhost:5173 (ili http://localhost:4000 posle `pnpm build`). D
 | `pnpm test` | Unit + integracioni testovi servera (zasebna baza `moj_menadzer_test`; skripta odbija bazu čije ime ne završava na `_test`) |
 | `pnpm test:voice` | Python unit testovi + E2E WebRTC test glasovnog servisa (zaustavite `pnpm voice` pre toga) |
 | `pnpm test:e2e` | Pregledač (Chromium): prijava, 15 sekcija, odobrenja, Website Builder, korpa → simulator plaćanja, chat i glas na sajtu, tema, telefon, hitno zaustavljanje, izolacija. Zahteva pokrenut stek i `pnpm build` |
+| `pnpm test:demo` | Unit testovi statičkog demo-a (podaci, sajt, agenti po pravilima) |
+| `pnpm build:demo` + `pnpm test:demo:e2e` | Build statičkog demo-a i E2E u pregledaču nad tim build-om (15 obaveznih provera, bez mrežnih zahteva van lokalnog servera) |
 | `pnpm typecheck` | TypeScript provere |
 | `pnpm check:secrets` | Provera da nijedna tajna ili medijski fajl nisu za commit |
 

@@ -1,4 +1,4 @@
-import type { BrainSnapshot } from '../brain/brain.js';
+import type { BrainSnapshot } from '../brain/snapshot.js';
 import { DIRECTIONS, buildTheme, seedFrom, type Direction } from './design.js';
 import type { SiteDoc, Section, Page } from './schema.js';
 

@@ -3,8 +3,8 @@
 | Field | Value |
 |---|---|
 | Last updated | 2026-12-03 |
-| Current phase | **MVP implemented, audited and tested** (post-MVP audit) → awaiting owner review of the online preview |
-| Deployment | **No production deployment.** Online preview via GitHub Codespaces (on demand, private to the owner, synthetic data only) — see [`PREVIEW.md`](PREVIEW.md). No real accounts, no paid service. |
+| Current phase | **Faza 1 — static browser demo (7 core modules) built and tested** → awaiting owner decision on GitHub Pages publication (see [`DEMO_GITHUB_PAGES.md`](DEMO_GITHUB_PAGES.md)) |
+| Deployment | **No production deployment.** Planned public preview: static demo on GitHub Pages (`https://rodrigomigl54-png.github.io/moj-menadzer/`) — **not published yet**: the repository is private and Pages on a free plan requires a public repository (owner decision). Codespaces is no longer the preview path (owner direction; [`PREVIEW.md`](PREVIEW.md) kept for reference only). No real accounts, no paid service. |
 | Audit | [`audit/POST_MVP_AUDIT.md`](audit/POST_MVP_AUDIT.md) and the other documents in [`audit/`](audit/) |
 
 ## Phase progress
@@ -29,14 +29,17 @@
 | Connectors | 8 simulated channels (WhatsApp, Instagram, Facebook, TikTok, email, web chat, web voice, web forms) |
 | Payments | Local simulator only; no card fields exist anywhere |
 
-## Test results (2026-12-03, last full run; the same suites run in GitHub Actions on every push — see `audit/POST_MVP_AUDIT.md` §3)
+## Test results (2026-12-03, last full run in the development environment; GitHub Actions CI is now **manual only** (`workflow_dispatch`) to keep the private repository at 0 $ — see `.github/workflows/ci.yml`)
 
 | Suite | Command | Result |
 |---|---|---|
-| Server unit + integration (vitest, isolated `_test` DB) | `pnpm test` | **110 passed / 0 failed** (8 files; also run in GitHub Actions CI) |
+| Server unit + integration (vitest, isolated `_test` DB) | `pnpm test` | **110 passed / 0 failed** (8 files) |
 | Voice unit (Python unittest) | part of `pnpm test:voice` | **16 passed / 0 failed** |
 | Voice end-to-end (real WebRTC client → API → voice service) | `pnpm test:voice` | **17 passed / 0 failed** |
 | Browser E2E (Playwright + Chromium, fake microphone) | `pnpm test:e2e` | **18 passed / 0 failed / 0 skipped** |
+| Static demo — unit (vitest) | `pnpm test:demo` | **19 passed / 0 failed** |
+| Static demo — browser E2E over the Pages build (15 required checks + safety) | `pnpm test:demo:e2e` | **18 passed / 0 failed** |
+| Static demo — build | `pnpm build:demo` | pass |
 | Type checks (server + web) | `pnpm typecheck` | pass |
 | Secret scan | `pnpm check:secrets` | OK |
 

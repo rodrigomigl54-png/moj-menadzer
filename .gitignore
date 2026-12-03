@@ -46,3 +46,6 @@ Thumbs.db
 .local/
 *.log
 test-results/
+
+# Static demo build output (published by .github/workflows/pages.yml, never committed)
+apps/web/dist-demo/

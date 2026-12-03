@@ -1,5 +1,7 @@
 # Online pregled Moj Menadžera (GitHub Codespaces)
 
+> **Ne koristi se više (odluka vlasnika).** Pregled se radi isključivo kao statički demo na GitHub Pages — vidi [DEMO_GITHUB_PAGES.md](DEMO_GITHUB_PAGES.md). Ovaj dokument je zadržan samo kao zapis ranijeg pristupa; Codespaces ne treba pokretati.
+
 Ovo je **demo okruženje**: samo sintetički podaci. Kanali, plaćanja i objave su simulirani; ništa se ne šalje stvarnim kupcima i ništa se ne naplaćuje.
 
 ## Otvaranje

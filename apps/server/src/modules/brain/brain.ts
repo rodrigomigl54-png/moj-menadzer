@@ -15,8 +15,8 @@ import { registerExecutor, requestAction, type Tenant } from '../policy/gateway.
 export const FACT_CATEGORIES = ['identity', 'service', 'product', 'hours', 'location', 'contact', 'policy', 'faq', 'brand', 'audience', 'website'] as const;
 /** Categories where a key may hold only one confirmed value at a time. */
 const SINGLE_VALUED = new Set(['identity', 'hours', 'location', 'contact', 'brand', 'audience', 'policy', 'website']);
-const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
-export const DAY_SR: Record<string, string> = { mon: 'Ponedeljak', tue: 'Utorak', wed: 'Sreda', thu: 'Četvrtak', fri: 'Petak', sat: 'Subota', sun: 'Nedelja' };
+import { DAYS, DAY_SR, type BrainSnapshot } from './snapshot.js';
+export { DAY_SR, type BrainSnapshot };
 
 const factValue = z.record(z.string(), z.unknown()).refine((v) => JSON.stringify(v).length <= 4000, 'Vrednost je predugačka.');
 const factInput = z.object({ category: z.enum(FACT_CATEGORIES), key: z.string().trim().min(1).max(80), value: factValue });
@@ -28,7 +28,7 @@ export async function confirmedFacts(db: Db): Promise<Fact[]> {
 }
 
 /** Structured view of confirmed facts used by the site generator, AI manager and voice agent. */
-export async function brainSnapshot(db: Db) {
+export async function brainSnapshot(db: Db): Promise<BrainSnapshot> {
   const facts = await confirmedFacts(db);
   const get = (c: string, k: string) => facts.find((f) => f.category === c && f.key === k)?.value;
   const b = (await db.query('SELECT name, industry, modes, region FROM businesses WHERE id = app_business_id()')).rows[0];
@@ -46,7 +46,6 @@ export async function brainSnapshot(db: Db) {
     facts,
   };
 }
-export type BrainSnapshot = Awaited<ReturnType<typeof brainSnapshot>>;
 
 /** Keyword retrieval over confirmed facts (no embedding model available locally — documented). */
 export async function searchFacts(db: Db, query: string, limit = 5) {
