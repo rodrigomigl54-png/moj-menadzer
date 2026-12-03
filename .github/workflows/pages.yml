@@ -1,0 +1,64 @@
+# GitHub Pages: objavljuje STATIČKI DEMO (apps/web/dist-demo) na https://rodrigomigl54-png.github.io/moj-menadzer/
+#
+# BUDŽET 0 $ — zaštita od troška:
+#  * Posao se izvršava SAMO ako je repozitorijum JAVAN (Actions minuti za javne repozitorijume na standardnim
+#    GitHub runnerima su besplatni). Dok je repozitorijum privatan, posao se preskače i ne troši nijedan minut.
+#  * Bez tajni, bez spoljnih servisa, bez backend-a: demo radi samo u pregledaču (localStorage), sa sintetičkim podacima.
+#  * Pages mora biti uključen ručno od strane vlasnika: Settings → Pages → Source: GitHub Actions.
+name: Pages (statički demo)
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    name: Build + testovi statičkog demo-a
+    if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Instalacija (pnpm iz package.json → packageManager)
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile
+      - name: TypeScript provera (web + server)
+        run: pnpm typecheck
+      - name: Provera tajni i medija
+        run: pnpm check:secrets
+      - name: Unit testovi demo logike
+        run: pnpm test:demo
+      - name: Build statičkog demo-a (base /moj-menadzer/)
+        run: pnpm build:demo
+      - name: Pregledač — E2E nad build-om (15 provera)
+        run: |
+          npm install -g --silent playwright@1.63.0
+          npx playwright install --with-deps chromium
+          node tests/e2e/demo.mjs
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: apps/web/dist-demo
+  deploy:
+    name: Objava na GitHub Pages
+    needs: build
+    if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

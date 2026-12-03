@@ -1,0 +1,75 @@
+# CI: proves the MVP builds and passes all tests from a clean GitHub checkout (cloud, non-root).
+# No secrets used; all data is synthetic and generated at runtime.
+# BUDŽET 0 $: repozitorijum je privatan, pa bi svako pokretanje trošilo uključene Actions minute.
+# Zato se CI NE pokreće automatski (ni na push ni na pull request) — samo ručno (workflow_dispatch),
+# i to samo kada vlasnik to odobri. Isti testovi se pokreću i van GitHub-a.
+name: CI
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    name: Build + testovi (server, glas, pregledač)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          package-manager-cache: false # pnpm is installed by scripts/preview/install.sh
+      - name: Instalacija (isti skript kao online pregled)
+        run: bash scripts/preview/install.sh
+      - name: TypeScript provera
+        run: pnpm typecheck
+      - name: Provera tajni i medija
+        run: pnpm check:secrets
+      - name: Server — unit + integracioni testovi
+        run: pnpm test
+      - name: Pokretanje steka (scripts/preview/start.sh)
+        run: bash scripts/preview/start.sh
+      - name: Glas — unit + WebRTC end-to-end
+        run: |
+          pkill -f mm_voice || true; sleep 1
+          bash scripts/voice-test.sh
+          setsid nohup bash scripts/voice.sh > .local/voice.log 2>&1 < /dev/null &
+          for i in $(seq 1 30); do curl -sf -o /dev/null -w '%{http_code}' http://127.0.0.1:4300/health | grep -q 401 && break; sleep 1; done
+      - name: Playwright (Chromium)
+        run: |
+          npm install -g --silent playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Pregledač — E2E
+        run: node tests/e2e/run.mjs
+      - name: Snimci ekrana i logovi
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: e2e-rezultati
+          path: |
+            test-results/e2e/
+            .local/*.log
+          retention-days: 7
+
+  devcontainer:
+    name: Online pregled — isti devcontainer kao Codespaces
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: Izgradi .devcontainer, pokreni preview skripte i proveri aplikaciju iznutra
+        uses: devcontainers/ci@v0.3
+        with:
+          push: never
+          runCmd: |
+            set -e
+            for i in $(seq 1 90); do curl -sf http://127.0.0.1:4000/api/health >/dev/null && break; sleep 2; done
+            curl -sf http://127.0.0.1:4000/api/health
+            echo
+            test "$(curl -s -o /dev/null -w '%{http_code}' -H 'x-mm-csrf: 1' -H 'origin: http://localhost:4000' -H 'content-type: application/json' -d '{"email":"demo@mojmenadzer.local","password":"Demo-lozinka-2026!"}' http://127.0.0.1:4000/api/auth/login)" = 200
+            curl -sf http://127.0.0.1:4100/s/salon-lavanda/ | grep -q 'Salon Lavanda'
+            curl -sf http://127.0.0.1:4000/ | grep -qi '<div id="root"'
+            echo "DEVCONTAINER OK: API, prijava, sajt i aplikacija odgovaraju"
