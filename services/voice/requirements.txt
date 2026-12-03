@@ -1,0 +1,7 @@
+# Local voice service. All packages from PyPI (no Hugging Face). Install: bash scripts/voice-setup.sh
+aiortc>=1.9
+aiohttp>=3.9
+numpy>=1.26
+onnxruntime>=1.17
+# installed with --no-deps (only the bundled MIT-licensed ONNX model file is used; torch is not needed):
+# silero-vad

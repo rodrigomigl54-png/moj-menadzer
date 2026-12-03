@@ -302,7 +302,7 @@ export function paymentSimRoutes(app: FastifyInstance) {
     const p = await withTenant({ businessId: info.business_id }, async (db) => (await db.query('SELECT p.amount_minor, p.currency, p.status, b.name FROM payments p JOIN businesses b ON b.id = p.business_id WHERE p.provider_ref = $1', [ref])).rows[0]);
     const ret = q.return && q.return.startsWith(config.sitesOrigin) ? q.return : config.sitesOrigin;
     const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-    reply.header('content-security-policy', "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'").type('text/html');
+    reply.header('content-security-policy', `default-src 'none'; style-src 'unsafe-inline'; form-action 'self' ${config.sitesOrigin}; frame-ancestors 'none'`).type('text/html');
     return PAY_PAGE(ref, esc(formatMoney(Number(p.amount_minor), p.currency)), esc(p.name), esc(ret));
   });
   app.post('/pay-sim/:ref/complete', async (req, reply) => {

@@ -1,5 +1,6 @@
 import type { Db } from '../../db/pool.js';
 import type { Reason } from '../policy/engine.js';
+import { normalize } from '../../lib/text.js';
 
 export const MESSAGE_TYPES = ['customer_requested', 'transactional', 'support', 'followup', 'promotional', 'offer'] as const;
 export type MessageType = (typeof MESSAGE_TYPES)[number];
@@ -28,8 +29,9 @@ export async function recordConsent(db: Db, businessId: string, customerId: stri
 }
 
 export function isOptOut(text: string) {
-  const n = text.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'dj');
-  return OPT_OUT_WORDS.some((w) => n === w || n.startsWith(w + ' ') || n === w + '.' || n === w + '!');
+  // normalize(): Cyrillic → Latin, lowercase, no diacritics — "Одјава", "ODJAVA" and "odjava!" all match.
+  const n = normalize(text).replace(/[.!?,;\s]+$/, '');
+  return OPT_OUT_WORDS.map(normalize).some((w) => n === w || n.startsWith(w + ' '));
 }
 
 /**

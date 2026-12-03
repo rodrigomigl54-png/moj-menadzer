@@ -13,7 +13,10 @@ type Handler = (db: Db, businessId: string, payload: any, attempt: number) => Pr
 const handlers = new Map<string, Handler>();
 export function registerJob(kind: string, h: Handler) { handlers.set(kind, h); }
 
-export class RetryableError extends Error {}
+/** A transient failure. `afterRollback` runs after the job's savepoint is rolled back (e.g. to persist a counter that must survive the failure). */
+export class RetryableError extends Error {
+  constructor(message: string, public afterRollback?: (db: Db) => Promise<unknown>) { super(message); }
+}
 
 /** Simulated channel transport: deterministic, controlled by integrations.sim_config ({ failNext: n, offline: bool }). */
 registerJob('deliver_message', async (db, businessId, p, attempt) => {
@@ -26,8 +29,10 @@ registerJob('deliver_message', async (db, businessId, p, attempt) => {
   if (!integ?.enabled) { await db.query("UPDATE messages SET delivery_status = 'blocked', error = 'Integracija isključena' WHERE id = $1", [m.id]); return; }
   const sim = integ.sim_config ?? {};
   if (sim.offline || (sim.failNext ?? 0) > 0) {
-    if ((sim.failNext ?? 0) > 0) await db.query("UPDATE integrations SET sim_config = jsonb_set(sim_config, '{failNext}', to_jsonb(($2)::int)) WHERE id = $1", [integ.id, sim.failNext - 1]);
-    throw new RetryableError(`Simulator kanala ${key}: ${sim.offline ? 'kanal nedostupan' : 'privremena greška (simulirana)'}`);
+    const consume = (sim.failNext ?? 0) > 0 && !sim.offline
+      ? (d: Db) => d.query("UPDATE integrations SET sim_config = jsonb_set(sim_config, '{failNext}', to_jsonb(($2)::int)) WHERE id = $1", [integ.id, sim.failNext - 1])
+      : undefined;
+    throw new RetryableError(`Simulator kanala ${key}: ${sim.offline ? 'kanal nedostupan' : 'privremena greška (simulirana)'}`, consume);
   }
   await db.query("UPDATE messages SET delivery_status = 'delivered', external_id = $2, error = NULL WHERE id = $1", [m.id, `sim_${key}_${randomToken(8)}`]);
 });
@@ -46,6 +51,7 @@ export async function runJobsOnce(limit = 20): Promise<number> {
         await db.query("UPDATE jobs SET status = 'done', last_error = NULL WHERE id = $1", [j.id]);
       } catch (e) {
         await db.query('ROLLBACK TO SAVEPOINT job');
+        if (e instanceof RetryableError && e.afterRollback) await e.afterRollback(db);
         const msg = (e as Error).message.slice(0, 500);
         const dead = j.attempts >= j.max_attempts || !(e instanceof RetryableError);
         if (dead) {

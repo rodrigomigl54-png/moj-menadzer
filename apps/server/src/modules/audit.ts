@@ -32,7 +32,7 @@ export async function audit(db: Db, e: AuditInput) {
       : 'SELECT hash FROM audit_events WHERE business_id IS NULL AND owner_id = $1 ORDER BY id DESC LIMIT 1',
     [e.businessId ?? e.ownerId]);
   const prevHash: string | null = prev.rows[0]?.hash ?? null;
-  const data = redact(e.data ?? {});
+  const data = JSON.parse(JSON.stringify(redact(e.data ?? {}) ?? {})); // normalise exactly as jsonb will store it (drops undefined)
   const createdAt = new Date().toISOString();
   const hash = chainHash(prevHash, e.eventType, e.subjectType ?? null, e.subjectId ?? null, data, createdAt);
   await db.query(
@@ -41,8 +41,16 @@ export async function audit(db: Db, e: AuditInput) {
     [e.businessId, e.ownerId ?? null, e.actorType, e.actorId ?? null, e.eventType, e.subjectType ?? null, e.subjectId ?? null, JSON.stringify(data), prevHash, hash, createdAt]);
 }
 
+/** Canonical JSON (recursively sorted keys). Needed because jsonb does not preserve key order, so the stored
+ *  value must hash identically to what was written. */
+export function canonicalJson(v: unknown): string {
+  if (Array.isArray(v)) return `[${v.map(canonicalJson).join(',')}]`;
+  if (v && typeof v === 'object') return `{${Object.keys(v as object).sort().filter((k) => (v as any)[k] !== undefined).map((k) => `${JSON.stringify(k)}:${canonicalJson((v as any)[k])}`).join(',')}}`;
+  return JSON.stringify(v ?? null);
+}
+
 export function chainHash(prev: string | null, type: string, st: string | null, sid: string | null, data: unknown, at: string) {
-  return createHash('sha256').update(JSON.stringify([prev, type, st, sid, data, at])).digest('hex');
+  return createHash('sha256').update(canonicalJson([prev, type, st, sid, data, at])).digest('hex');
 }
 
 /** Verify the hash chain for the current business (RLS-scoped). */

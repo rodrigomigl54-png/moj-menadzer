@@ -70,7 +70,7 @@ export function marketingRoutes(app: FastifyInstance) {
   app.post('/api/b/:businessId/marketing/campaigns', async (req) => {
     const t = tenantOf(req);
     const b = parse(z.object({ name: z.string().min(2).max(120), goal: z.string().min(3).max(300), channel: z.enum(CHANNELS), audience: z.string().max(300).default(''), content: z.string().max(2000).default(''), budgetMinor: z.number().int().min(0).default(0) }), req.body);
-    return withTenant(t, (db) => requestAction(db, t, { actor: { type: 'agent', id: 'marketing' }, actionType: 'campaign.plan', params: b, rationale: 'Vlasnik je zatražio plan kampanje.' }));
+    return withTenant(t, (db) => requestAction(db, t, { actor: { type: 'owner', id: t.ownerId! }, actionType: 'campaign.plan', params: b, rationale: 'Vlasnik je sam uneo plan kampanje.' }));
   });
   app.post('/api/b/:businessId/marketing/campaigns/:id/launch', async (req) => {
     const t = tenantOf(req); const { id } = parse(idParams, req.params);

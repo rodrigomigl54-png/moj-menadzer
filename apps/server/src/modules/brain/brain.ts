@@ -225,7 +225,7 @@ export function brainRoutes(app: FastifyInstance) {
     const b = parse(z.object({
       description: z.string().trim().max(1000).optional(), tagline: z.string().trim().max(160).optional(),
       services: z.array(z.object({ name: z.string().trim().min(1).max(120), price: z.string().max(40).optional(), duration_min: z.number().int().positive().max(1440).optional(), description: z.string().max(500).optional() })).max(50).optional(),
-      hours: z.record(z.enum(DAYS), z.union([z.object({ open: z.string().regex(/^\d{2}:\d{2}$/), close: z.string().regex(/^\d{2}:\d{2}$/) }), z.object({ closed: z.literal(true) })])).optional(),
+      hours: z.partialRecord(z.enum(DAYS), z.union([z.object({ open: z.string().regex(/^\d{2}:\d{2}$/), close: z.string().regex(/^\d{2}:\d{2}$/) }), z.object({ closed: z.literal(true) })])).optional(),
       address: z.string().trim().max(200).optional(), city: z.string().trim().max(80).optional(), phone: z.string().trim().max(40).optional(), email: z.string().email().optional(),
       primaryColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(), tone: z.string().max(200).optional(), style: z.string().max(100).optional(), audience: z.string().max(300).optional(),
       faq: z.array(z.object({ q: z.string().min(3).max(200), a: z.string().min(1).max(1000) })).max(30).optional(),

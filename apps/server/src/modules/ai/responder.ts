@@ -12,7 +12,7 @@ export interface GroundedAnswer { intent: string; text: string; grounded: boolea
 const INTENTS: [string, RegExp][] = [
   ['human', /(covek|osob|vlasnik|razgovarati sa nekim|operater|zivim)/],
   ['hours', /(radno vreme|kada radite|do kada|od kada|otvoreno|zatvoreno|radite li|vikend|subot|nedelj|praznik)/],
-  ['location', /(adres|gde se nalazite|lokacij|kako da dodjem|gde ste|parking)/],
+  ['location', /(adres|gde se nalazite|lokacij|kako da dodjem|gde ste)/],
   ['contact', /(telefon|broj|email|mejl|kontakt|pozovem)/],
   ['price', /(cena|cene|kosta|kolko|koliko|cenovnik|dinara|rsd|eur)/],
   ['services', /(usluge|usluga|sta radite|nudite|ponuda|proizvod|imate li)/],

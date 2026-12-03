@@ -61,6 +61,6 @@ function VoicePanel() {
     <audio ref={audio} autoPlay />
     <div className="chatlog" aria-live="polite">{lines.map((l, i) => <div key={i} className={`bubble ${l.role === 'user' ? 'me' : ''}`}>{l.text}</div>)}</div>
     <form className="row" onSubmit={(e) => { e.preventDefault(); sendText(); }}><input aria-label="Otkucajte pitanje" style={{ flex: 1 }} value={text} onChange={(e) => setText(e.target.value)} placeholder="Otkucajte (rezervni unos kada STT nije aktivan)" disabled={!pc.current} /><button className="btn sec" disabled={!pc.current}>Pošalji</button></form>
-    <details><summary className="small">Poslednje glasovne sesije</summary><ul className="small">{(sessions.data ?? []).map((s) => <li key={s.id}>{dt(s.created_at)} · {s.surface === 'app' ? 'aplikacija' : 'sajt'} · <Pill s={s.status} /> · {s.turns} obrta</li>)}</ul></details>
+    <details><summary className="small">Poslednje glasovne sesije</summary><ul className="small">{(sessions.data ?? []).map((s) => <li key={s.id}>{dt(s.created_at)} · {s.surface === 'app' ? 'aplikacija' : 'sajt'} · <Pill s={s.status} /> · {Array.isArray(s.turns) ? s.turns.length : 0} obrta{Array.isArray(s.turns) && s.turns.length > 0 && <ul>{s.turns.map((t: any, i: number) => <li key={i}><strong>{t.source === 'stt' ? 'Govor' : 'Tekst'}:</strong> {String(t.user ?? '')} → {String(t.assistant ?? '')}</li>)}</ul>}</li>)}</ul></details>
   </div>;
 }
