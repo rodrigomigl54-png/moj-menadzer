@@ -47,7 +47,18 @@ page.on('console', (m) => { if (m.type() === 'error' && !(m.location().url.endsW
 ctx.on('request', (r) => { const u = r.url(); if (!u.startsWith(ORIGIN) && !u.startsWith('data:') && !u.startsWith('about:')) external.push(u); });
 
 const go = async (hash) => { await page.goto(`${APP}#${hash}`); await page.waitForSelector('h1'); };
-const nav = async (label) => { await page.locator('nav.nav a', { hasText: label }).first().click(); await page.waitForTimeout(150); };
+// Centered top navigation: direct links, group dropdowns (Poslovanje) and the utility menu (gear) — or the "Meni" panel on small screens.
+const nav = async (href) => {
+  const panel = page.locator('#tn-panel');
+  if (await page.locator('.tn-menubtn').isVisible()) { if (!(await panel.count())) await page.locator('.tn-menubtn').click(); await panel.locator(`a[href="${href}"]`).first().click(); }
+  else {
+    const a = page.locator(`header.tn a[href="${href}"]`).first();
+    if (!(await a.isVisible())) await a.locator('xpath=ancestor::div[contains(@class,"tn-dd")]/button').click();
+    await a.click();
+  }
+  await page.waitForTimeout(150);
+};
+const theme = async (name) => { await page.locator('button[aria-label="Podešavanja i tema"]').click(); await page.locator('.tn-menu').getByRole('button', { name }).click(); await page.keyboard.press('Escape'); };
 const confirmDialog = async () => { await page.locator('[data-confirm]').click(); await page.waitForTimeout(100); };
 const frame = () => page.frameLocator('iframe[title="Pregled sajta"]');
 async function siteText() { // text of every page of the previewed site
@@ -170,6 +181,25 @@ await step('7. Čuvanje verzije, pregled starije i vraćanje', async () => {
   assert(await page.locator('[data-version="2"]').count() === 1, 'v2 je izgubljena posle vraćanja');
 });
 
+await step('7b. Website Builder R0: oznaka ✓ ne razvlači se, boja brenda ostaje posle promene stila, nepodržana komanda ništa ne menja', async () => {
+  const badge = async () => frame().locator('.card .badge').first().evaluate((b) => ({ b: b.getBoundingClientRect().width, c: b.parentElement.getBoundingClientRect().width }));
+  let m = await badge(); assert(m.b < m.c / 2 && m.b < 80, `oznaka je razvučena (desktop): ${m.b}px u kartici od ${m.c}px`);
+  await page.getByRole('button', { name: 'Telefon' }).click(); await page.waitForTimeout(400);
+  m = await badge(); assert(m.b < m.c / 2 && m.b < 80, `oznaka je razvučena (telefon): ${m.b}px u kartici od ${m.c}px`);
+  await page.getByRole('button', { name: 'Računar' }).click();
+  const primary = () => frame().locator('body').evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--primary').trim());
+  await page.getByRole('tab', { name: 'Komanda' }).click();
+  await page.fill('[aria-label="Komanda za izmenu sajta"]', 'promeni boju u tamnoplavu'); await page.getByRole('button', { name: 'Primeni' }).click(); await page.waitForTimeout(250);
+  const p1 = await primary(); assert(p1 === '#1d3d6e', `tamnoplava je primenjena kao ${p1}`);
+  await page.fill('[aria-label="Komanda za izmenu sajta"]', 'make it more modern'); await page.getByRole('button', { name: 'Primeni' }).click(); await page.waitForTimeout(250);
+  const p2 = await primary(); assert(p2 === '#1d3d6e', `boja brenda nije sačuvana posle promene stila: ${p2}`);
+  const before = await frame().locator('body').innerText();
+  await page.fill('[aria-label="Komanda za izmenu sajta"]', 'dodaj testimonijale'); await page.getByRole('button', { name: 'Primeni' }).click(); await page.waitForTimeout(250);
+  assert((await page.locator('main').innerText()).includes('još ne postoji'), 'nema objašnjenja za nepodržanu sekciju');
+  assert((await frame().locator('body').innerText()) === before, 'nepodržana komanda je promenila sajt');
+  return `oznaka ${m.b}px; boja ${p2}`;
+});
+
 await step('9. Izmena profila i kataloga se odmah vidi na sajtu i kontrolnoj tabli', async () => {
   await go('/profil'); await page.fill('input[name=tagline]', 'Najbolje kifle u kraju'); await page.getByRole('button', { name: 'Sačuvaj profil' }).click();
   await go('/katalog'); await page.getByRole('tab', { name: /Proizvodi/ }).click(); await page.getByRole('checkbox', { name: 'Aktivno: Integralni hleb' }).uncheck();
@@ -223,12 +253,12 @@ await step('11. Lokalno čuvanje (localStorage) posle osvežavanja', async () =>
 });
 
 await step('13. Svetla i tamna tema (čuva se)', async () => {
-  await page.locator('.side').getByRole('button', { name: 'Tamna' }).click();
+  await theme('Tamna');
   assert(await page.evaluate(() => document.documentElement.dataset.theme) === 'dark', 'tamna tema nije primenjena');
   const bgDark = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   await page.screenshot({ path: `${OUT}05-tamna-tema.png` });
   await page.reload(); await page.waitForSelector('h1'); assert(await page.evaluate(() => document.documentElement.dataset.theme) === 'dark', 'tema nije sačuvana');
-  await page.locator('.side').getByRole('button', { name: 'Svetla' }).click();
+  await theme('Svetla');
   const bgLight = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   assert(bgDark !== bgLight, 'pozadina se ne menja sa temom');
 });
@@ -242,16 +272,24 @@ await step('14. Responzivni prikaz (telefon 390px i tablet 820px)', async () => 
     }
   }
   await page.setViewportSize({ width: 390, height: 844 }); await go('/');
-  await page.getByRole('button', { name: 'Otvori meni' }).click(); await nav('Proizvodi i usluge');
+  await page.getByRole('button', { name: 'Meni' }).click();
+  assert(await page.locator('#tn-panel nav a').count() === 9, 'mobilni meni ne sadrži svih 9 sekcija');
+  assert(await page.locator('#tn-panel .bizswitch select').isVisible(), 'izbor profila nije dostupan na telefonu');
+  await page.locator('#tn-panel nav a[href="#/katalog"]').click(); await page.waitForTimeout(150);
   assert((await page.locator('h1').innerText()) === 'Proizvodi i usluge', 'mobilni meni ne vodi na stranicu');
+  assert(!(await page.locator('#tn-panel').count()), 'mobilni meni se ne zatvara posle izbora');
   await page.screenshot({ path: `${OUT}06-telefon.png` });
   await page.setViewportSize({ width: 1360, height: 900 });
 });
 
 await step('15. Navigacija: svi linkovi menija, direktno otvaranje podstranica, nepoznata adresa', async () => {
   await go('/');
-  const links = await page.locator('nav.nav a').evaluateAll((as) => as.map((a) => a.textContent.replace(/\d+$/, '').replace('uskoro', '').trim()));
-  for (const l of links) { await nav(l); const h = await page.locator('h1').innerText(); assert(h.length > 0, `prazna stranica za ${l}`); }
+  const links = [...new Set(await page.locator('header.tn a[href^="#/"]').evaluateAll((as) => as.map((a) => a.getAttribute('href'))))];
+  assert(links.length === 9, `gornja navigacija ima ${links.length} od 9 sekcija`);
+  for (const l of links) { await nav(l); assert(page.url().endsWith(l), `link ${l} ne vodi na stranicu`); const h = await page.locator('h1').innerText(); assert(h.length > 0, `prazna stranica za ${l}`); }
+  // the centered nav at desktop width: it sits in the middle of the header
+  const box = await page.locator('nav.tn-nav').boundingBox(); const mid = box.x + box.width / 2; const vw = page.viewportSize().width;
+  assert(Math.abs(mid - vw / 2) < vw * 0.06, `navigacija nije centrirana (${Math.round(mid)} od ${vw / 2})`);
   await page.goto(`${APP}#/katalog`); await page.waitForSelector('h1'); assert(await page.locator('h1').innerText() === 'Proizvodi i usluge', 'direktan #/katalog ne radi');
   await page.goto(`${ORIGIN}${BASE}sajt`); await page.waitForURL(/#\/sajt$/); await page.waitForSelector('h1');
   assert(await page.locator('h1').innerText() === 'Website Builder', 'putanja /moj-menadzer/sajt ne preusmerava');

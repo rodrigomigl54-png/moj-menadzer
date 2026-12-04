@@ -14,7 +14,7 @@ import { AGENTS } from '../agents/definitions.js';
 import { brainSnapshot } from '../brain/brain.js';
 import { overview } from '../reports/reports.js';
 import { createProposals } from '../sites/sites.js';
-import { parseInstruction } from '../sites/editor.js';
+import { parseInstruction, notAppliedMessage } from '../sites/editor.js';
 import { siteDocSchema } from '../sites/schema.js';
 import { detectPatterns } from '../automations/automations.js';
 import { analyze } from '../learning/learning.js';
@@ -99,9 +99,9 @@ export async function managerReply(db: Db, t: Tenant, text: string, opts: { voic
     const site = (await db.query('SELECT s.id, v.document FROM sites s JOIN site_versions v ON v.id = s.draft_version_id ORDER BY s.created_at LIMIT 1')).rows[0];
     if (!site) return R('site_edit', 'Još nemate sajt. Recite „napravi sajt” da dobijete predloge.');
     const parsed = parseInstruction(siteDocSchema.parse(site.document), text);
-    if (!parsed.ops.length) return R('site_edit', `Nisam prepoznao izmenu sajta.${parsed.unrecognized.length ? ` (Nejasno: „${parsed.unrecognized.join('”, „')}”)` : ''} Primeri: „promeni boju sajta u zelenu”, „dodaj sekciju česta pitanja”.`);
+    if (!parsed.safe || !parsed.ops.length) return R('site_edit', `Izmena sajta nije primenjena. ${notAppliedMessage(parsed)}`);
     const o = await requestAction(db, t, { actor: { type: 'agent', id: 'website_builder' }, actionType: 'site.patch', params: { siteId: site.id, ops: parsed.ops, summary: parsed.explanation.join(' ') }, rationale: `Vlasnik (chat): „${text.slice(0, 200)}”` });
-    return R('site_edit', `Website Builder agent: ${o.summary}${parsed.unrecognized.length ? `\nNisam razumeo: „${parsed.unrecognized.join('”, „')}”.` : ''}\nIzmena je u NACRTU — objava ide posebno.`, { delegatedTo: 'website_builder', actions: [o], links: [{ label: 'Website Builder', section: 'website' }] });
+    return R('site_edit', `Website Builder agent: ${o.summary}\nIzmena je u NACRTU — objava ide posebno.`, { delegatedTo: 'website_builder', actions: [o], links: [{ label: 'Website Builder', section: 'website' }] });
   }
   if (/(objav|post)/.test(n) && /(instagram|facebook|tiktok|drustven)/.test(n)) {
     const platform = /facebook/.test(n) ? 'facebook' : /tiktok/.test(n) ? 'tiktok' : 'instagram';

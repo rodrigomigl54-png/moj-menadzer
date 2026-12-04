@@ -49,6 +49,21 @@ describe('Website Builder', () => {
     const e = (await O.post(`${biz.base}/sites/${siteId}/edit`, { instruction: 'neka sajt leti kao zmaj' })).body;
     expect(e.applied).toBe(false); expect(e.unrecognized.length).toBeGreaterThan(0);
   });
+  it('R0: a half-understood or unsupported instruction applies nothing and creates no version; a product-image request is routed to the catalog', async () => {
+    const before = (await O.get(`${biz.base}/sites/${siteId}`)).body.versions.length;
+    const mixed = (await O.post(`${biz.base}/sites/${siteId}/edit`, { instruction: 'promeni boju u tamnoplavu i dodaj testimonijale' })).body;
+    expect(mixed.applied).toBe(false); expect(mixed.safe).toBe(false); expect(mixed.message).toMatch(/Ništa nije primenjeno/);
+    const img = (await O.post(`${biz.base}/sites/${siteId}/edit`, { instruction: 'dodaj sliku proizvoda' })).body;
+    expect(img.applied).toBe(false); expect(img.message).toMatch(/katalogu/);
+    expect((await O.get(`${biz.base}/sites/${siteId}`)).body.versions.length).toBe(before);
+    const ok = (await O.post(`${biz.base}/sites/${siteId}/edit`, { instruction: 'promeni boju u tamnoplavu' })).body;
+    expect(ok.applied).toBe(true);
+    const s = (await O.get(`${biz.base}/sites/${siteId}`)).body;
+    expect(s.versions.length).toBe(before + 1); expect(s.document.theme.brandColor).toBe('#1d3d6e');
+    const restyled = (await O.post(`${biz.base}/sites/${siteId}/edit`, { instruction: 'promeni stil u moderno' })).body;
+    expect(restyled.applied).toBe(true);
+    expect((await O.get(`${biz.base}/sites/${siteId}`)).body.document.theme.colors.primary).toBe('#1d3d6e');
+  });
   it('agent-requested publishing waits for approval; owner publish runs the local simulation', async () => {
     const viaAgent = (await O.post(`${biz.base}/sites/${siteId}/publish`, { viaAgent: true })).body;
     expect(viaAgent.status).toBe('needs_approval');

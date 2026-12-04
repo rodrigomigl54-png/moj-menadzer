@@ -44,7 +44,14 @@ await step('izbor biznisa (3 sintetička biznisa)', async () => {
   const n = (await (await page.request.get(`${APP}/api/businesses`)).json()).length; assert(n === 3, `očekivano 3, dobijeno ${n}`); await openBiz('Bašta i Dom'); return `${n} biznisa`;
 });
 await step('navigacija: 15 sekcija, sve se učitavaju bez grešaka', async () => {
-  const links = await page.locator('nav a').count(); assert(links >= 15, `linkova: ${links}`);
+  const links = await page.locator('nav.tn-nav a').count(); assert(links >= 15, `linkova u gornjoj navigaciji: ${links}`);
+  // every section is reachable by clicking the centered top navigation (direct links or a group dropdown)
+  const hrefs = await page.locator('nav.tn-nav a').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+  for (const h of hrefs) {
+    const a = page.locator(`nav.tn-nav a[href="${h}"]`);
+    if (!(await a.isVisible())) await a.locator('xpath=ancestor::div[contains(@class,"tn-dd")]/button').click();
+    await a.click(); await page.waitForURL((u) => u.pathname === h); assert(await page.locator('h1').first().textContent(), `nema naslova: ${h}`);
+  }
   const sections = ['', 'menadzer', 'odobrenja', 'inbox', 'kupci', 'marketing', 'sajt', 'prodavnica', 'brain', 'automatizacije', 'ucenje', 'agenti', 'integracije', 'modeli', 'podesavanja'];
   const before = errors.length;
   for (const s of sections) { await go(s); const h1 = await page.locator('h1').first().textContent(); assert(h1, `sekcija ${s} nema naslov`); const alerts = await page.locator('.notice.err[role=alert]').count(); assert(!alerts, `greška u sekciji ${s}`); }
@@ -131,16 +138,19 @@ await step('glas na sajtu (WebRTC, lažni mikrofon): povezivanje i stanje', asyn
   const t = await vb.innerText(); await vb.click(); await s.close(); return t;
 });
 await step('tamna tema', async () => {
-  await go(''); const sel = page.locator('select').filter({ hasText: /Tamna|tamn/i }).first(); assert(await sel.count(), 'nema izbora teme');
+  await go(''); await page.click('button[aria-label^="Nalog:"]'); const sel = page.locator('.tn-menu select').filter({ hasText: /Tamna|tamn/i }).first(); assert(await sel.count(), 'nema izbora teme');
   await sel.selectOption({ label: await sel.locator('option', { hasText: /Tamn/i }).first().innerText() }); await page.waitForTimeout(300);
   const theme = await page.evaluate(() => document.documentElement.dataset.theme); assert(theme === 'dark', `tema: ${theme}`); await page.screenshot({ path: OUT + 'dark.png' });
-  await sel.selectOption({ index: 0 });
+  if (!(await sel.isVisible())) await page.click('button[aria-label^="Nalog:"]');
+  await sel.selectOption({ index: 0 }); await page.keyboard.press('Escape');
 });
 await step('responsive: telefon (390px) — meni u fioci, bez horizontalnog skrola', async () => {
   const m = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
   const p = await m.newPage(); await login(p, DEMO); await p.goto(`${base}/inbox`); await p.waitForLoadState('networkidle');
   const over = await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 2); assert(!over, 'horizontalni skrol');
-  await p.click('button:has-text("Meni")'); await p.waitForTimeout(400); assert(await p.locator('nav a').first().isVisible(), 'meni se ne otvara');
+  await p.click('button:has-text("Meni")'); await p.waitForTimeout(400); assert(await p.locator('#tn-panel nav a').first().isVisible(), 'meni se ne otvara');
+  assert(await p.locator('#tn-panel nav a').count() >= 15, 'meni na telefonu ne sadrži sve sekcije');
+  await p.locator('#tn-panel nav a', { hasText: 'Business Brain' }).click(); await p.waitForURL(/\/brain$/); await p.waitForTimeout(200); assert(!(await p.locator('#tn-panel').count()), 'meni se ne zatvara posle izbora');
   await p.screenshot({ path: OUT + 'mobile.png' });
   const s = await m.newPage(); await s.goto(`${SITES}/s/basta-i-dom/`); const o2 = await s.evaluate(() => document.documentElement.scrollWidth > innerWidth + 2); assert(!o2, 'sajt ima horizontalni skrol na telefonu');
   await s.screenshot({ path: OUT + 'site-mobile.png' }); await m.close();

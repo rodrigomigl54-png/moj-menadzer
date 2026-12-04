@@ -11,6 +11,7 @@ const recs = await import('./recs');
 const { suggestReply } = await import('./pages/Inbox');
 const { parsePrice, money } = await import('./util');
 import type { BizData } from './types';
+import { buildTheme, DIRECTIONS } from '@server/modules/sites/design';
 
 const salon = () => store.getState().businesses.find((b) => b.profile.name === 'Salon Lavanda')!;
 const basta = () => store.getState().businesses.find((b) => b.profile.name === 'Bašta i Dom')!;
@@ -142,5 +143,34 @@ describe('util', () => {
   it('new business has no fake data', () => {
     const b = newBusiness({ name: ' X ', siteType: 'service', industry: 'beauty' });
     expect(b.profile.name).toBe('X'); expect(b.services).toEqual([]); expect(b.facts).toEqual([]);
+  });
+});
+
+describe('Website Builder R0 (demo adapter)', () => {
+  it('an explicitly chosen colour wins over the profile colour when the style changes', () => {
+    const doc = salon().site.draft!;
+    const red = site.setColors(doc, { primary: '#b3261e' });
+    expect(red.theme.brandColor).toBe('#b3261e');
+    expect(site.setDirection(red, 'moderno', '#123456').theme.colors.primary).toBe('#b3261e');
+  });
+  it('without a site colour the profile brand colour is used for the new style', () => {
+    const doc = { ...salon().site.draft!, theme: buildTheme(DIRECTIONS[0]) }; // stock palette, no site brand colour
+    expect(doc.theme.brandColor).toBeUndefined();
+    expect(site.setDirection(doc, 'moderno', '#0a7d4f').theme.colors.primary).toBe('#0a7d4f');
+    expect(site.setDirection(doc, 'moderno').theme.colors.primary).toBe('#2952e3');
+  });
+  it('commands apply only when fully understood; tamnoplava is dark blue', () => {
+    const doc = salon().site.draft!;
+    const mixed = site.command(doc, 'promeni boju u tamnoplavu i dodaj testimonijale', 'home');
+    expect(mixed.safe).toBe(false); expect(mixed.ops).toEqual([]); expect(site.sameDoc(mixed.doc, doc)).toBe(true); expect(mixed.message).toMatch(/Ništa nije primenjeno/);
+    const ok = site.command(doc, 'promeni boju u tamnoplavu', 'home');
+    expect(ok.safe).toBe(true); expect(ok.doc.theme.colors.primary).toBe('#1d3d6e');
+    const chat = site.command(doc, 'uključi chat', 'home');
+    expect(chat.ops).toEqual([]); expect(chat.message).toMatch(/nisu deo ove faze/);
+  });
+  it('a product-image command never adds a decorative gallery', () => {
+    const b = basta(); const doc = site.proposals(b)[0].doc;
+    const r = site.command(doc, 'dodaj sliku proizvoda ' + b.products[0].name, 'home', { products: b.products.map((x) => ({ id: x.id, name: x.name })) });
+    expect(r.ops).toEqual([]); expect(r.message).toMatch(/katalogu/);
   });
 });

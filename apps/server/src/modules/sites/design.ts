@@ -43,15 +43,36 @@ export const DIRECTIONS: Direction[] = [
 ];
 export const directionByKey = (k: string) => DIRECTIONS.find((d) => d.key === k);
 
-export function buildTheme(d: Direction, brandPrimary?: string): Theme {
+/**
+ * Build a theme from a style direction. The brand colour (if any) is the main colour in EVERY direction; it is only
+ * lightened/darkened as much as needed for contrast on that direction's background. An explicit accent is kept too.
+ */
+export function buildTheme(d: Direction, brandPrimary?: string, accent?: string): Theme {
   const b = d.base;
   const bg = b.bg, surface = b.surface;
   const text = ensureContrast(b.text, bg, 7);
   const muted = ensureContrast(b.muted, bg, 4.5);
-  const primary = ensureContrast((brandPrimary ?? b.primary).toLowerCase(), bg, 3); // large UI elements: 3:1
-  const primaryText = readableOn(primary);
-  return { direction: d.key, mode: d.mode, colors: { bg, surface, text, muted, primary, primaryText, accent: b.accent, border: mix(bg, text, 0.15) },
+  const brand = brandPrimary && /^#[0-9a-f]{6}$/i.test(brandPrimary) ? brandPrimary.toLowerCase() : undefined;
+  const acc = accent && /^#[0-9a-f]{6}$/i.test(accent) ? accent.toLowerCase() : undefined;
+  let primary = ensureContrast(brand ?? b.primary, bg, 3); // large UI elements: 3:1
+  let primaryText = readableOn(primary);
+  if (contrast(primaryText, primary) < 4.5) { primary = ensureContrast(primary, primaryText, 4.5); primaryText = readableOn(primary); }
+  const theme: Theme = { direction: d.key, mode: d.mode, colors: { bg, surface, text, muted, primary, primaryText, accent: acc ?? b.accent, border: mix(bg, text, 0.15) },
     fonts: d.fonts, radius: d.radius, scale: 1, density: d.density, art: d.art };
+  if (brand) theme.brandColor = brand;
+  if (acc) theme.accentColor = acc;
+  return theme;
+}
+
+/**
+ * The brand colour of an existing theme. Newer documents store it (`brandColor`); for older documents it is inferred:
+ * if the main colour differs from what the direction would produce on its own, it was a brand/owner colour.
+ */
+export function inferBrandColor(t: Theme): string | undefined {
+  if (t.brandColor) return t.brandColor;
+  const d = DIRECTIONS.find((x) => x.key === t.direction);
+  if (!d) return t.colors.primary;
+  return buildTheme(d).colors.primary === t.colors.primary ? undefined : t.colors.primary;
 }
 
 /** Recompute dependent colours after an edit so contrast never drops below WCAG AA. */

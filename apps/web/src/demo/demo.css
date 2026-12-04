@@ -12,18 +12,11 @@ h1{font-size:1.55rem;letter-spacing:-.01em}h2{font-size:1.08rem;letter-spacing:-
 .warnbar{background:var(--warn-bg);color:var(--warn);padding:8px 16px;font-size:.88rem;text-align:center;border-bottom:1px solid var(--border)}
 
 /* layout */
-.layout{grid-template-columns:268px minmax(0,1fr)}
-.side{display:flex;flex-direction:column;gap:4px;padding:16px 12px;background:var(--surface)}
 .brand .logo{background:linear-gradient(135deg,var(--primary),var(--primary-2));border-radius:9px;color:#fff;font-weight:800;letter-spacing:.02em}
 .brand small{display:block;font-weight:500;font-size:.72rem;color:var(--muted);letter-spacing:.04em}
-.bizswitch{display:grid;gap:4px;margin:6px 0 4px;font-size:.8rem;color:var(--muted)}.bizswitch select{width:100%;font-weight:600;color:var(--text)}
-.nav a{gap:10px;justify-content:flex-start;font-size:.93rem;color:var(--text);min-height:38px}.nav a svg{flex:none;opacity:.75}.nav a.active svg{opacity:1}
-.nav a .count{margin-left:auto}.nav a .soon{margin-left:auto;font-size:.68rem;color:var(--muted);border:1px solid var(--border);border-radius:99px;padding:0 6px}
-.sidefoot{margin-top:auto;display:grid;gap:10px;padding-top:12px;border-top:1px solid var(--border)}
 .seg{display:inline-flex;border:1px solid var(--border);border-radius:9px;padding:2px;background:var(--surface2);gap:2px;flex-wrap:wrap}
 .seg button{border:0;background:none;padding:5px 10px;border-radius:7px;cursor:pointer;font-size:.85rem;color:var(--muted);min-height:32px}
 .seg button[aria-pressed=true],.seg button[aria-checked=true]{background:var(--surface);color:var(--text);font-weight:600;box-shadow:var(--shadow)}
-.main{padding:22px clamp(14px,3vw,36px) 60px;max-width:1320px;min-width:0}
 .tw{overflow-x:auto;max-width:100%;position:relative}
 .top h1{margin-bottom:2px}.top{margin-bottom:18px}
 .crumb{font-size:.8rem;color:var(--muted);margin-bottom:4px}
@@ -100,12 +93,14 @@ table td,table th{padding:10px 8px}tbody tr:hover{background:color-mix(in srgb,v
 .answer{white-space:pre-wrap;background:var(--surface2);border-radius:10px;padding:10px 12px;font-size:.92rem}
 
 @media (max-width:1100px){.builder{grid-template-columns:1fr}.builder .panel{position:static;max-height:none}}
-.mobilebar{display:none;align-items:center;gap:10px;margin-bottom:12px}.mobilebar .brand{margin:0}
-@media (max-width:900px){.layout{grid-template-columns:1fr}.side{inset:0 auto 0 0;width:min(300px,86vw)}.inbox,.grid2,.grid2.even{grid-template-columns:1fr}.main{padding-top:12px}
-  .mobilebar{display:flex}.previewbox iframe{height:64vh}}
+@media (max-width:900px){.inbox,.grid2,.grid2.even{grid-template-columns:1fr}.previewbox iframe{height:64vh}}
 @media (max-width:520px){.kpis{grid-template-columns:1fr 1fr}.kpi .v{font-size:1.25rem}.card{padding:14px}.modal .mb{padding:14px}h1{font-size:1.3rem}}
 
-/* Layout column: the DEMO banner sits above the content, so the sidebar can use the full window height. */
-.col{min-width:0;display:flex;flex-direction:column}
 /* Never more than three messages at once. */
 .toast>.notice:nth-last-child(n+4){display:none}
+
+/* Top-navigation context: business switcher */
+.bizswitch{display:flex;align-items:center;gap:6px;color:var(--muted);min-width:0}
+.bizswitch select{min-height:34px;padding:4px 8px;font-weight:600;font-size:.88rem;max-width:170px;color:var(--text)}
+.tn-panel-ctx .bizswitch select{max-width:none}
+.brand small{line-height:1}
