@@ -1,0 +1,63 @@
+/* Application shell: centered top navigation + centered content container (shared by app and demo). */
+:root{--shell-max:1280px;--tn-h:60px}
+.tn{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--border)}
+.tn-in{max-width:var(--shell-max);margin:0 auto;padding:0 clamp(12px,3vw,28px);min-height:var(--tn-h);display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:16px}
+.tn-l{display:flex;align-items:center;gap:12px;min-width:0}
+.tn-l .brand{margin:0;white-space:nowrap;text-decoration:none;color:var(--text)}
+.tn-ctx{min-width:0}
+.tn-nav{display:flex;align-items:center;gap:2px;justify-self:center}
+.tn-util .btn{white-space:nowrap}
+.tn-r{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-width:0}
+.tn-util{display:flex;align-items:center;gap:8px}
+
+.tn-link{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:7px 10px;border-radius:9px;border:0;background:none;color:var(--muted);font-weight:600;font-size:.92rem;text-decoration:none;cursor:pointer;white-space:nowrap}
+.tn-link:hover{background:var(--surface2);color:var(--text)}
+.tn-link.active{color:var(--primary);background:var(--info-bg)}
+.tn-link svg{flex:none}
+.tn-ddbtn svg:last-child{opacity:.6;transition:transform .15s}.tn-ddbtn.open svg:last-child{transform:rotate(180deg)}
+.tn-txt small{display:block;font-weight:400;font-size:.78rem;color:var(--muted);white-space:normal}
+.tn-badge{background:var(--err);color:#fff;border-radius:99px;font-size:.7rem;line-height:1;padding:3px 6px;font-weight:700}
+.tn-soon{font-size:.66rem;color:var(--muted);border:1px solid var(--border);border-radius:99px;padding:0 6px;font-weight:500}
+
+.tn-dd{position:relative}
+.tn-menu{position:absolute;top:calc(100% + 8px);left:0;min-width:250px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:0 12px 36px rgba(0,0,0,.14);padding:6px;display:grid;gap:2px;z-index:60}
+.tn-menu.end{left:auto;right:0}
+.tn-menu[hidden]{display:none}
+.tn-menu .tn-link{display:flex;width:100%;align-items:flex-start;color:var(--text);white-space:normal;padding:9px 10px}
+.tn-menu .tn-link svg{margin-top:2px;opacity:.8}
+.tn-menu .tn-link .tn-badge,.tn-menu .tn-link .tn-soon{margin-left:auto}
+.tn-menu .tn-link.active{color:var(--primary)}
+.tn-menu hr{border:0;border-top:1px solid var(--border);margin:4px 2px}
+.tn-menu .tn-sec{padding:8px 10px;display:grid;gap:6px;font-size:.85rem;color:var(--muted)}
+
+.tn .tn-menubtn{display:none}
+.tn-panel{border-top:1px solid var(--border);background:var(--surface);max-height:calc(100vh - var(--tn-h));overflow:auto;box-shadow:0 18px 30px rgba(0,0,0,.12)}
+.tn-panel-in{max-width:var(--shell-max);margin:0 auto;padding:12px clamp(12px,3vw,28px) 18px;display:grid;gap:14px}
+.tn-panel-grid{display:grid;gap:10px 18px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.tn-pgroup{display:grid;gap:2px;align-content:start}
+.tn-pgh{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:6px 10px 2px}
+.tn-pgroup .tn-link{color:var(--text)}
+.tn-panel-ctx,.tn-panel-extra{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tn-panel-extra{border-top:1px solid var(--border);padding-top:12px}
+
+/* Centered content container shared by every page */
+.shell-main{max-width:var(--shell-max);margin:0 auto;padding:26px clamp(12px,3vw,28px) 64px;min-width:0;width:100%}
+.shell-main>.top{margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--border)}
+.shell-main>.top h1{font-size:1.6rem;letter-spacing:-.01em}
+
+/* compact mode: set by TopNav when the centered nav does not fit (and always on phones) */
+.tn.compact .tn-in{grid-template-columns:minmax(0,1fr) auto}
+.tn.compact .tn-nav,.tn.compact .tn-l .tn-ctx{display:none}
+.tn.compact .tn-menubtn{display:inline-flex}
+.tn-l>*,.tn-r>*,.tn-util>*{flex:none}
+@media (max-width:760px){
+  .tn .tn-in{grid-template-columns:minmax(0,1fr) auto}
+  .tn .tn-nav,.tn .tn-l .tn-ctx{display:none}
+  .tn .tn-menubtn{display:inline-flex}
+}
+@media (max-width:560px){
+  .tn-util .tn-hide-sm{display:none}
+  .tn-util .btn .tn-txt-sm{display:none}
+  .shell-main>.top h1{font-size:1.3rem}
+}
+@media (prefers-reduced-motion:reduce){.tn-ddbtn svg:last-child{transition:none}}

@@ -32,6 +32,10 @@ export const themeSchema = z.object({
   colors: z.object({ bg: colorHex, surface: colorHex, text: colorHex, muted: colorHex, primary: colorHex, primaryText: colorHex, accent: colorHex, border: colorHex }),
   fonts: z.object({ heading: z.enum(['serif', 'sans', 'rounded', 'mono', 'slab']), body: z.enum(['serif', 'sans', 'rounded']) }),
   radius: z.number().int().min(0).max(28), scale: z.number().min(0.85).max(1.3), density: z.enum(['compact', 'normal', 'airy']), art: z.enum(['blobs', 'waves', 'grid', 'rings', 'stripes']),
+  /** The business's brand colour as chosen (before contrast correction). Survives style changes. Optional: older documents lack it. */
+  brandColor: colorHex.optional(),
+  /** An explicitly chosen accent colour. Survives style changes. Optional. */
+  accentColor: colorHex.optional(),
 });
 export type Theme = z.infer<typeof themeSchema>;
 

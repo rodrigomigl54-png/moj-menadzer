@@ -73,7 +73,7 @@ function Editor({ siteId, onChange }: { siteId: string; onChange: () => void }) 
         <form onSubmit={(e) => { e.preventDefault(); edit(instr); }} style={{ display: 'grid', gap: 8 }}><label className="sr" htmlFor="ed">Instrukcija</label>
           <textarea id="ed" rows={3} value={instr} onChange={(e) => setInstr(e.target.value)} placeholder={'npr. promeni naslov u "Dobrodošli u Lavandu" i dodaj sekciju česta pitanja'} maxLength={1000} />
           <button className="btn" disabled={busy}>Primeni</button></form>
-        {last && <div className="notice small" style={{ marginTop: 8 }}>{last.explanation?.map((x: string, i: number) => <div key={i}>✓ {x}</div>)}{last.unrecognized?.length > 0 && <div>Nisam razumeo: „{last.unrecognized.join('”, „')}”</div>}{!last.applied && last.message && <div>{last.message}</div>}</div>}
+        {last && <div className="notice small" role="status" style={{ marginTop: 8 }}>{last.applied ? last.explanation?.map((x: string, i: number) => <div key={i}>✓ {x}</div>) : <div>{last.message}</div>}</div>}
         <div className="row" style={{ marginTop: 10 }}>{QUICK.map((q) => <button key={q} className="btn sec sm" disabled={busy} onClick={() => edit(q)}>{q}</button>)}</div>
         <p className="small muted" style={{ marginTop: 10 }}>Uređivač radi po pravilima (nije jezički model). Sadržaj o biznisu dolazi samo iz potvrđenih činjenica.</p>
         <h3>Struktura stranice</h3><ol className="small">{doc.pages.find((p: any) => p.slug === page)?.sections.map((x: any) => <li key={x.id}>{x.type} <span className="muted">({x.variant})</span></li>)}</ol></div>

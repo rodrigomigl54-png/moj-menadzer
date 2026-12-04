@@ -11,8 +11,8 @@
  */
 import { generateProposals } from '@server/modules/sites/generator';
 import { renderPage, type RenderProduct } from '@server/modules/sites/render';
-import { parseInstruction, applyOps, type PatchOp } from '@server/modules/sites/editor';
-import { DIRECTIONS, buildTheme, normalizeTheme, contrast } from '@server/modules/sites/design';
+import { parseInstruction, applyOps, notAppliedMessage, type PatchOp, type ParseContext } from '@server/modules/sites/editor';
+import { DIRECTIONS, buildTheme, normalizeTheme, contrast, inferBrandColor } from '@server/modules/sites/design';
 import { siteDocSchema, type SiteDoc, type Section } from '@server/modules/sites/schema';
 import type { BrainSnapshot } from '@server/modules/brain/snapshot';
 import type { BizData, SiteType } from './types';
@@ -151,22 +151,31 @@ export function quality(doc: SiteDoc, b: BizData): { score: number; issues: Issu
 }
 
 /** Deterministic Serbian command → changes (backend rule parser). Chat/voice/cart are not available in this phase. */
-export function command(doc: SiteDoc, text: string, pageId: string) {
-  const r = parseInstruction(doc, text, pageId);
+export function command(doc: SiteDoc, text: string, pageId: string, ctx: ParseContext = {}) {
+  const r = parseInstruction(doc, text, pageId, ctx);
   const blocked = r.ops.filter((o) => o.op === 'setFeature');
-  const ops = r.ops.filter((o) => o.op !== 'setFeature');
+  const clarifications = [...r.clarifications];
+  if (blocked.length) clarifications.push('Chat i glasovni asistent na sajtu nisu deo ove faze demo verzije — ta izmena nije primenjena.');
+  // Same rule as the server: apply only fully understood instructions; never a part of a half-understood one.
+  const safe = r.safe && !blocked.length;
+  const ops = safe ? r.ops : [];
   const explanation = r.explanation.filter((x) => !/^(Chat|Glasovni)/.test(x));
-  if (blocked.length) explanation.push('Chat i glasovni asistent na sajtu nisu deo ove faze demo verzije — ta izmena nije primenjena.');
-  return { ops, explanation, unrecognized: r.unrecognized, doc: ops.length ? apply(doc, ops) : doc };
+  return { ops, explanation, unrecognized: r.unrecognized, clarifications, safe, outcomes: r.outcomes,
+    message: safe ? '' : notAppliedMessage({ ...r, clarifications, safe: false }), doc: ops.length ? apply(doc, ops) : doc };
 }
 export function apply(doc: SiteDoc, ops: PatchOp[]): SiteDoc { return applyOps(doc, ops); }
 
-export function setDirection(doc: SiteDoc, key: string, brandColor?: string): SiteDoc {
+/** Change the style direction. The site's own brand colour (chosen in the builder) wins; the profile colour is the fallback. */
+export function setDirection(doc: SiteDoc, key: string, profileBrandColor?: string): SiteDoc {
   const dir = DIRECTIONS.find((d) => d.key === key); if (!dir) throw new Error('Nepoznat dizajnerski pravac.');
-  return siteDocSchema.parse({ ...doc, theme: buildTheme(dir, brandColor) });
+  const brand = inferBrandColor(doc.theme) ?? (profileBrandColor && /^#[0-9a-f]{6}$/i.test(profileBrandColor) ? profileBrandColor : undefined);
+  return siteDocSchema.parse({ ...doc, theme: { ...buildTheme(dir, brand, doc.theme.accentColor), scale: doc.theme.scale } });
 }
 export function setColors(doc: SiteDoc, colors: Partial<SiteDoc['theme']['colors']>, extra: Partial<Pick<SiteDoc['theme'], 'radius' | 'density' | 'fonts' | 'scale'>> = {}): SiteDoc {
   const theme = normalizeTheme({ ...doc.theme, ...extra, colors: { ...doc.theme.colors, ...colors } });
+  // explicitly chosen colours are remembered so a later style change keeps them
+  if (colors.primary) theme.brandColor = colors.primary.toLowerCase();
+  if (colors.accent) theme.accentColor = colors.accent.toLowerCase();
   return siteDocSchema.parse({ ...doc, theme });
 }
 export const sameDoc = (a: SiteDoc | null | undefined, b: SiteDoc | null | undefined) => JSON.stringify(a) === JSON.stringify(b);

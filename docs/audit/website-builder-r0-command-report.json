@@ -1,0 +1,813 @@
+{
+  "total": 114,
+  "passed": 114,
+  "failed": 0,
+  "clauseOutcomes": {
+    "ok": 79,
+    "ambiguous": 16,
+    "unsupported": 16,
+    "noop": 3,
+    "unrecognized": 2,
+    "refused": 5
+  },
+  "cases": [
+    {
+      "group": "1 previously working",
+      "cmd": "promeni boju u zelenu",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "1 previously working",
+      "cmd": "tamna tema",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "1 previously working",
+      "cmd": "dodaj sekciju česta pitanja",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "1 previously working",
+      "cmd": "pomeri radno vreme gore",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "1 previously working",
+      "cmd": "zaobljeniji uglovi",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "1 previously working",
+      "cmd": "veća slova",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "1 previously working",
+      "cmd": "manja slova",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "1 previously working",
+      "cmd": "promeni raspored uvodne sekcije",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "1 previously working",
+      "cmd": "uključi glasovni asistent",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "1 previously working",
+      "cmd": "isključi chat",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "1 previously working",
+      "cmd": "promeni naslov u \"Dobrodošli u salon\"",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "1 previously working",
+      "cmd": "promeni podnaslov u \"Tu smo za vas\"",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "1 previously working",
+      "cmd": "promeni SEO naslov u \"Salon Proba | Testgrad\"",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "1 previously working",
+      "cmd": "promeni tekst dugmeta u \"Zakaži\"",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "1 previously working",
+      "cmd": "ukloni radno vreme",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "1 previously working",
+      "cmd": "promeni naslov usluga u \"Cenovnik\"",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "1 previously working",
+      "cmd": "promeni font u elegantan",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "1 previously working",
+      "cmd": "oštriji uglovi",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "1 previously working",
+      "cmd": "više prostora",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "1 previously working",
+      "cmd": "promeni stil u minimalističko",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "1 previously working",
+      "cmd": "promeni boju pozadine u crnu",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "1 previously working",
+      "cmd": "pomeri kontakt na početak",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "1 previously working",
+      "cmd": "promeni boju u #ff00ff",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "2 known failures",
+      "cmd": "promeni boju u tamnoplavu",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "2 known failures",
+      "cmd": "promeni boju dugmeta u crvenu",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "2 known failures",
+      "cmd": "neka sajt izgleda luksuznije",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "2 known failures",
+      "cmd": "neka sajt izgleda luksuznije",
+      "expected": "ambiguous",
+      "actual": "ambiguous",
+      "pass": true
+    },
+    {
+      "group": "2 known failures",
+      "cmd": "make it more modern",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "2 known failures",
+      "cmd": "dodaj sliku proizvoda",
+      "expected": "ambiguous",
+      "actual": "ambiguous",
+      "pass": true
+    },
+    {
+      "group": "2 known failures",
+      "cmd": "promeni tekst o nama u \"Mi smo porodični salon\"",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "2 known failures",
+      "cmd": "promeni tekst o nama u \"Mi smo porodični salon\"",
+      "expected": "ambiguous",
+      "actual": "ambiguous",
+      "pass": true
+    },
+    {
+      "group": "2 known failures",
+      "cmd": "dodaj sekciju recenzije",
+      "expected": "unsupported",
+      "actual": "unsupported",
+      "pass": true
+    },
+    {
+      "group": "2 known failures",
+      "cmd": "dodaj testimonijale",
+      "expected": "unsupported",
+      "actual": "unsupported",
+      "pass": true
+    },
+    {
+      "group": "2 known failures",
+      "cmd": "stavi galeriju iznad usluga",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "2 known failures",
+      "cmd": "stavi galeriju iznad usluga",
+      "expected": "ambiguous",
+      "actual": "ambiguous",
+      "pass": true
+    },
+    {
+      "group": "2 known failures",
+      "cmd": "neka hero bude na celu širinu",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "2 known failures",
+      "cmd": "dodaj stranicu blog",
+      "expected": "unsupported",
+      "actual": "unsupported",
+      "pass": true
+    },
+    {
+      "group": "2 known failures",
+      "cmd": "prevedi sajt na engleski",
+      "expected": "unsupported",
+      "actual": "unsupported",
+      "pass": true
+    },
+    {
+      "group": "3 Serbian variations",
+      "cmd": "Promeni boju u tamno plavu",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "3 Serbian variations",
+      "cmd": "stavi teget boju",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "3 Serbian variations",
+      "cmd": "glavna boja neka bude bordo",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "3 Serbian variations",
+      "cmd": "akcenat neka bude zlatan",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "3 Serbian variations",
+      "cmd": "промени боју у зелену",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "3 Serbian variations",
+      "cmd": "neka sajt bude topliji",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "3 Serbian variations",
+      "cmd": "neka izgleda profesionalnije",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "3 Serbian variations",
+      "cmd": "dodaj galeriju",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "3 Serbian variations",
+      "cmd": "prikaži proizvode kao listu",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "3 Serbian variations",
+      "cmd": "prikaži usluge kao tabelu",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "3 Serbian variations",
+      "cmd": "premesti česta pitanja na kraj",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "3 Serbian variations",
+      "cmd": "obriši galeriju",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "3 Serbian variations",
+      "cmd": "obriši česta pitanja",
+      "expected": "noop",
+      "actual": "noop",
+      "pass": true
+    },
+    {
+      "group": "3 Serbian variations",
+      "cmd": "dodaj galeriju proizvoda",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "4 English",
+      "cmd": "change the color to dark blue",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "4 English",
+      "cmd": "make the background black",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "4 English",
+      "cmd": "change the about text to \"We are a family salon\"",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "4 English",
+      "cmd": "change the heading to \"Welcome\"",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "4 English",
+      "cmd": "add a FAQ section",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "4 English",
+      "cmd": "remove the opening hours",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "4 English",
+      "cmd": "move the gallery above the services",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "4 English",
+      "cmd": "show products as a list",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "4 English",
+      "cmd": "use a dark theme",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "4 English",
+      "cmd": "make it more luxurious",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "4 English",
+      "cmd": "turn off the chat",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "4 English",
+      "cmd": "use a serif font",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "4 English",
+      "cmd": "bigger text",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "4 English",
+      "cmd": "make the hero full width",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "4 English",
+      "cmd": "add testimonials",
+      "expected": "unsupported",
+      "actual": "unsupported",
+      "pass": true
+    },
+    {
+      "group": "4 English",
+      "cmd": "add a team section",
+      "expected": "unsupported",
+      "actual": "unsupported",
+      "pass": true
+    },
+    {
+      "group": "4 English",
+      "cmd": "translate the site to German",
+      "expected": "unsupported",
+      "actual": "unsupported",
+      "pass": true
+    },
+    {
+      "group": "5 images",
+      "cmd": "dodaj sliku proizvoda Keramička šolja",
+      "expected": "unsupported",
+      "actual": "unsupported",
+      "pass": true
+    },
+    {
+      "group": "5 images",
+      "cmd": "add a product picture",
+      "expected": "ambiguous",
+      "actual": "ambiguous",
+      "pass": true
+    },
+    {
+      "group": "5 images",
+      "cmd": "dodaj galeriju proizvoda",
+      "expected": "noop",
+      "actual": "noop",
+      "pass": true
+    },
+    {
+      "group": "5 images",
+      "cmd": "dodaj galeriju proizvoda",
+      "expected": "unsupported",
+      "actual": "unsupported",
+      "pass": true
+    },
+    {
+      "group": "5 images",
+      "cmd": "dodaj galeriju slika",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "5 images",
+      "cmd": "dodaj sliku",
+      "expected": "ambiguous",
+      "actual": "ambiguous",
+      "pass": true
+    },
+    {
+      "group": "5 images",
+      "cmd": "stavi fotografiju u uvodnu sekciju",
+      "expected": "unsupported",
+      "actual": "unsupported",
+      "pass": true
+    },
+    {
+      "group": "5 images",
+      "cmd": "add a hero image",
+      "expected": "unsupported",
+      "actual": "unsupported",
+      "pass": true
+    },
+    {
+      "group": "6 ambiguous",
+      "cmd": "promeni boju",
+      "expected": "ambiguous",
+      "actual": "ambiguous",
+      "pass": true
+    },
+    {
+      "group": "6 ambiguous",
+      "cmd": "promeni naslov",
+      "expected": "ambiguous",
+      "actual": "ambiguous",
+      "pass": true
+    },
+    {
+      "group": "6 ambiguous",
+      "cmd": "pomeri galeriju",
+      "expected": "ambiguous",
+      "actual": "ambiguous",
+      "pass": true
+    },
+    {
+      "group": "6 ambiguous",
+      "cmd": "neka bude lepše",
+      "expected": "ambiguous",
+      "actual": "ambiguous",
+      "pass": true
+    },
+    {
+      "group": "6 ambiguous",
+      "cmd": "promeni naslov kontakta i usluga u \"Tu smo\"",
+      "expected": "ambiguous",
+      "actual": "ambiguous",
+      "pass": true
+    },
+    {
+      "group": "6 ambiguous",
+      "cmd": "ukloni galeriju i kontakt",
+      "expected": "ambiguous",
+      "actual": "ambiguous",
+      "pass": true
+    },
+    {
+      "group": "6 ambiguous",
+      "cmd": "neka bude moderno i toplo",
+      "expected": "ambiguous",
+      "actual": "ambiguous",
+      "pass": true
+    },
+    {
+      "group": "6 ambiguous",
+      "cmd": "promeni naslov cta sekcije u \"A\"",
+      "expected": "ambiguous",
+      "actual": "ambiguous",
+      "pass": true
+    },
+    {
+      "group": "7 invalid",
+      "cmd": "napravi mi letećeg zmaja",
+      "expected": "unrecognized",
+      "actual": "unrecognized",
+      "pass": true
+    },
+    {
+      "group": "7 invalid",
+      "cmd": "asdf qwer",
+      "expected": "unrecognized",
+      "actual": "unrecognized",
+      "pass": true
+    },
+    {
+      "group": "7 invalid",
+      "cmd": "obriši ceo sajt",
+      "expected": "refused",
+      "actual": "refused",
+      "pass": true
+    },
+    {
+      "group": "7 invalid",
+      "cmd": "delete everything",
+      "expected": "refused",
+      "actual": "refused",
+      "pass": true
+    },
+    {
+      "group": "7 invalid",
+      "cmd": "ukloni uvodnu sekciju",
+      "expected": "refused",
+      "actual": "refused",
+      "pass": true
+    },
+    {
+      "group": "7 invalid",
+      "cmd": "promeni boju teksta u crvenu",
+      "expected": "unsupported",
+      "actual": "unsupported",
+      "pass": true
+    },
+    {
+      "group": "7 invalid",
+      "cmd": "promeni SEO naslov u \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"",
+      "expected": "refused",
+      "actual": "refused",
+      "pass": true
+    },
+    {
+      "group": "7 invalid",
+      "cmd": "promeni naslov u \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "expected": "refused",
+      "actual": "refused",
+      "pass": true
+    },
+    {
+      "group": "7 invalid",
+      "cmd": "promeni naslov u \"<script>alert(1)</script>\"",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "7 invalid",
+      "cmd": "prikaži usluge kao mozaik",
+      "expected": "unsupported",
+      "actual": "unsupported",
+      "pass": true
+    },
+    {
+      "group": "8 wrong target",
+      "cmd": "promeni naslov usluga u \"X\"",
+      "expected": "ambiguous",
+      "actual": "ambiguous",
+      "pass": true
+    },
+    {
+      "group": "8 wrong target",
+      "cmd": "promeni naslov u \"X\"",
+      "expected": "ambiguous",
+      "actual": "ambiguous",
+      "pass": true
+    },
+    {
+      "group": "8 wrong target",
+      "cmd": "ukloni usluge",
+      "expected": "noop",
+      "actual": "noop",
+      "pass": true
+    },
+    {
+      "group": "8 wrong target",
+      "cmd": "dodaj sekciju proizvodi",
+      "expected": "unsupported",
+      "actual": "unsupported",
+      "pass": true
+    },
+    {
+      "group": "8 wrong target",
+      "cmd": "promeni naslov u \"Svi proizvodi i više\"",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "8 wrong target",
+      "cmd": "promeni tekst usluga u \"abc\"",
+      "expected": "unsupported",
+      "actual": "unsupported",
+      "pass": true
+    },
+    {
+      "group": "10 held-out batch 1 (fixed after measurement)",
+      "cmd": "I want a darker look",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "10 held-out batch 1 (fixed after measurement)",
+      "cmd": "sakrij radno vreme",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "10 held-out batch 1 (fixed after measurement)",
+      "cmd": "napravi sajt elegantnijim",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "10 held-out batch 1 (fixed after measurement)",
+      "cmd": "put the hours at the bottom",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "10 held-out batch 1 (fixed after measurement)",
+      "cmd": "promeni opis sajta u pretrazi u \"Sintetički salon u Testgradu, cene, radno vreme i zakazivanje termina.\"",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "11 held-out batch 2 (fixed after measurement)",
+      "cmd": "add a contact form",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "11 held-out batch 2 (fixed after measurement)",
+      "cmd": "pomeri česta pitanja iznad kontakta",
+      "expected": "ok",
+      "actual": "ok",
+      "pass": true
+    },
+    {
+      "group": "9 multi-step",
+      "cmd": "promeni boju u zelenu i dodaj sekciju česta pitanja",
+      "expected": "ok+ok",
+      "actual": "ok+ok",
+      "pass": true
+    },
+    {
+      "group": "9 multi-step",
+      "cmd": "promeni boju u zelenu. Dodaj galeriju; pomeri radno vreme gore",
+      "expected": "ok+ok+ok",
+      "actual": "ok+ok+ok",
+      "pass": true
+    },
+    {
+      "group": "9 multi-step",
+      "cmd": "change the color to green and add a FAQ section",
+      "expected": "ok+ok",
+      "actual": "ok+ok",
+      "pass": true
+    },
+    {
+      "group": "9 multi-step",
+      "cmd": "promeni naslov u \"Šišanje i farbanje\" i dodaj galeriju",
+      "expected": "ok+ok",
+      "actual": "ok+ok",
+      "pass": true
+    },
+    {
+      "group": "9 multi-step",
+      "cmd": "promeni naslov u \"Dobro došli. Zakažite termin\" pa pomeri kontakt na kraj",
+      "expected": "ok+ok",
+      "actual": "ok+ok",
+      "pass": true
+    },
+    {
+      "group": "9 multi-step",
+      "cmd": "promeni boju u zelenu i dodaj testimonijale",
+      "expected": "ok+unsupported",
+      "actual": "ok+unsupported",
+      "pass": true
+    }
+  ]
+}

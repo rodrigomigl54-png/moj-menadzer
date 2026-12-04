@@ -3,6 +3,8 @@ import { NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'reac
 import { api } from './api';
 import { BizCtx, type Biz, type Me } from './ctx';
 import { useToast, ErrorBox } from './ui';
+import { Dropdown, TopNav, type NavEntry, type NavLeaf } from './topnav';
+import { Icon } from './icons';
 import { Dashboard } from './pages/Dashboard';
 import { Manager } from './pages/Manager';
 import { Approvals } from './pages/Approvals';
@@ -106,42 +108,50 @@ function Shell({ me, refreshMe }: { me: Me; refreshMe: () => void }) {
   const bizId = loc.pathname.split('/')[2];
   const [biz, setBiz] = useState<Biz | null>(null);
   const [counts, setCounts] = useState<{ approvals: number; inbox: number }>({ approvals: 0, inbox: 0 });
-  const [open, setOpen] = useState(false);
   const base = `/api/b/${bizId}`;
   const refresh = () => {
     api<Biz>(base).then(setBiz).catch(() => nav('/'));
     api<any>(`${base}/reports/overview`).then((o) => setCounts({ approvals: o.approvalsPending, inbox: o.inbox.waiting_owner })).catch(() => {});
   };
   useEffect(() => { refresh(); const t = setInterval(refresh, 15000); return () => clearInterval(t); }, [bizId]);
-  useEffect(() => { setOpen(false); }, [loc.pathname]);
   if (!biz) return <p className="muted" style={{ padding: 20 }}>Učitavanje…</p>;
   const setTheme = async (t: string) => { await api('/api/auth/preferences', { method: 'PATCH', body: { theme: t } }); applyTheme(t); refreshMe(); };
   const stop = async () => { if (!confirm('Aktivirati HITNO ZAUSTAVLJANJE? Svi agenti, automatizacije i spoljne radnje biće blokirani.')) return; await api(`${base}/emergency-stop`, { body: { active: true } }); push('warn', 'Hitno zaustavljanje je aktivno.'); refresh(); };
+  const leaf = (key: string, icon: string, extra: Partial<NavLeaf> = {}): NavLeaf => {
+    const i = NAV.flatMap((g) => g.items).find((x) => x.key === key)!;
+    return { to: `/b/${bizId}${i.path ? `/${i.path}` : ''}`, label: i.label, icon, end: i.path === '', ...extra };
+  };
+  const items: NavEntry[] = [
+    leaf('dashboard', 'home', { short: 'Pregled' }),
+    { label: 'Menadžer', icon: 'spark', children: [leaf('manager', 'spark', { desc: 'Razgovor, dnevni pregled, preporuke' }), leaf('approvals', 'approve', { desc: 'Radnje koje čekaju vašu odluku', badge: counts.approvals, badgeLabel: `${counts.approvals} na čekanju` }), leaf('agents', 'layers', { desc: 'Specijalizovani agenti i njihove dozvole' })] },
+    { label: 'Kupci', icon: 'users', children: [leaf('inbox', 'inbox', { desc: 'Sve poruke na jednom mestu', badge: counts.inbox, badgeLabel: `${counts.inbox} čeka odgovor` }), leaf('customers', 'users', { desc: 'Kontakti, saglasnosti, istorija' }), leaf('marketing', 'megaphone', { desc: 'Kampanje i društvene mreže' })] },
+    { label: 'Prodaja', icon: 'store', children: [leaf('website', 'globe', { desc: 'Predlozi, izmene, verzije, objava' }), leaf('commerce', 'store', { desc: 'Proizvodi, zalihe, porudžbine' })] },
+    { label: 'Znanje', icon: 'brain', children: [leaf('brain', 'brain', { desc: 'Činjenice o biznisu koje koriste agenti' }), leaf('automations', 'bolt', { desc: 'Pravila „kada se desi — uradi"' }), leaf('learning', 'book', { desc: 'Šta je sistem naučio iz vaših odluka' })] },
+    { label: 'Kontrola', icon: 'shield', children: [leaf('integrations', 'plug', { desc: 'Kanali i spoljni servisi' }), leaf('models', 'cpu', { desc: 'Lokalni AI modeli i glas' }), leaf('settings', 'gear', { desc: 'Bezbednost, privatnost, podešavanja' })] },
+  ];
+  const logout = () => api('/api/auth/logout', { method: 'POST' }).then(() => location.assign('/'));
+  const themeSelect = <label className="f small">Tema<select value={me.theme} onChange={(e) => setTheme(e.target.value)}><option value="system">Sistemska</option><option value="light">Svetla</option><option value="dark">Tamna</option></select></label>;
+  const bizLink = <NavLink to="/" className="btn sec sm tn-biz" title="Promeni biznis"><Icon n="swap" size={15} /><span>{biz.name}</span></NavLink>;
   return <BizCtx.Provider value={{ biz, base, refresh, me, refreshMe }}>
+    <TopNav brand={<NavLink to={`/b/${bizId}`} end className="brand" aria-label="Moj Menadžer — kontrolna tabla"><span className="logo" aria-hidden>MM</span></NavLink>}
+      context={bizLink} items={items}
+      utilities={<>
+        {!biz.emergency_stop && <button className="btn danger sm" onClick={stop} title="Hitno zaustavi sve agente, automatizacije i spoljne radnje" aria-label="Hitno zaustavi"><Icon n="stop" size={16} /><span className="tn-txt-sm">Hitno zaustavi</span></button>}
+        <Dropdown label={<span className="sr">{me.displayName}</span>} icon="user" align="end" buttonLabel={`Nalog: ${me.displayName}`}>
+          <div className="tn-sec"><strong style={{ color: 'var(--text)' }}>{me.displayName}</strong>{themeSelect}</div><hr />
+          <NavLink to={`/b/${bizId}/podesavanja`} className="tn-link"><Icon n="gear" size={17} />Bezbednost i podešavanja</NavLink>
+          <button type="button" className="tn-link" onClick={logout}><Icon n="logout" size={17} />Odjava</button>
+        </Dropdown></>}
+      panelExtra={<>{bizLink}{themeSelect}<button type="button" className="btn sec sm" onClick={logout}><Icon n="logout" size={16} />Odjava</button></>} />
     {biz.emergency_stop && <div className="stopbar" role="alert"><span>HITNO ZAUSTAVLJANJE JE AKTIVNO — agenti, automatizacije i spoljne radnje su blokirani.</span><NavLink className="btn sec sm" style={{ color: '#fff', borderColor: '#fff' }} to={`/b/${bizId}/podesavanja`}>Upravljaj</NavLink></div>}
-    <div className="layout">
-      <aside className={`side ${open ? 'open' : ''}`} aria-label="Navigacija">
-        <div className="brand"><span className="logo" aria-hidden>MM</span> Moj Menadžer</div>
-        <NavLink to="/" className="small">⇄ {biz.name}</NavLink>
-        <nav className="nav">{NAV.map((g) => <div key={g.group}><div className="navgroup">{g.group}</div>{g.items.map((i) =>
-          <NavLink key={i.key} end={i.path === ''} to={`/b/${bizId}/${i.path}`}><span>{i.label}</span>{i.key === 'approvals' && counts.approvals > 0 && <span className="count" aria-label={`${counts.approvals} na čekanju`}>{counts.approvals}</span>}{i.key === 'inbox' && counts.inbox > 0 && <span className="count">{counts.inbox}</span>}</NavLink>)}</div>)}</nav>
-        <div style={{ marginTop: 16, display: 'grid', gap: 8 }}>
-          <label className="f small">Tema<select value={me.theme} onChange={(e) => setTheme(e.target.value)}><option value="system">Sistemska</option><option value="light">Svetla</option><option value="dark">Tamna</option></select></label>
-          {!biz.emergency_stop && <button className="btn danger" onClick={stop}>■ Hitno zaustavi</button>}
-          <button className="btn sec" onClick={() => api('/api/auth/logout', { method: 'POST' }).then(() => location.assign('/'))}>Odjava</button>
-        </div>
-      </aside>
-      <main className="main" id="main">
-        <button className="btn sec hamb" onClick={() => setOpen(true)} aria-label="Otvori meni" style={{ marginBottom: 10 }}>☰ Meni</button>
-        {open && <div onClick={() => setOpen(false)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.35)', zIndex: 50 }} aria-hidden />}
-        <Routes>
-          <Route path="" element={<Dashboard />} /><Route path="menadzer" element={<Manager />} /><Route path="odobrenja" element={<Approvals />} />
-          <Route path="inbox" element={<Inbox />} /><Route path="kupci" element={<Customers />} /><Route path="marketing" element={<Marketing />} />
-          <Route path="sajt" element={<Website />} /><Route path="prodavnica" element={<Store />} /><Route path="brain" element={<Brain />} />
-          <Route path="automatizacije" element={<Automations />} /><Route path="ucenje" element={<Learning />} /><Route path="agenti" element={<Agents />} />
-          <Route path="integracije" element={<Integrations />} /><Route path="modeli" element={<Models />} /><Route path="podesavanja" element={<Settings />} />
-          <Route path="*" element={<Navigate to="" />} />
-        </Routes>
-      </main>
-    </div></BizCtx.Provider>;
+    <main className="shell-main" id="main">
+      <Routes>
+        <Route path="" element={<Dashboard />} /><Route path="menadzer" element={<Manager />} /><Route path="odobrenja" element={<Approvals />} />
+        <Route path="inbox" element={<Inbox />} /><Route path="kupci" element={<Customers />} /><Route path="marketing" element={<Marketing />} />
+        <Route path="sajt" element={<Website />} /><Route path="prodavnica" element={<Store />} /><Route path="brain" element={<Brain />} />
+        <Route path="automatizacije" element={<Automations />} /><Route path="ucenje" element={<Learning />} /><Route path="agenti" element={<Agents />} />
+        <Route path="integracije" element={<Integrations />} /><Route path="modeli" element={<Models />} /><Route path="podesavanja" element={<Settings />} />
+        <Route path="*" element={<Navigate to="" />} />
+      </Routes>
+    </main></BizCtx.Provider>;
 }

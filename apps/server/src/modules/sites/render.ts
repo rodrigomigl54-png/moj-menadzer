@@ -30,8 +30,9 @@ section{padding:var(--pad) 0}section.alt{background:var(--surface)}.muted{color:
 .hero-banner .inner{position:relative;padding:calc(var(--pad)*1.4) 0;background:linear-gradient(90deg,rgba(0,0,0,.72),rgba(0,0,0,.35))}.hero-banner .lead{color:#f0f0f0}.hero-minimal{padding-bottom:16px}
 .grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;display:flex;flex-direction:column;gap:8px}
 section.alt .card{background:var(--bg)}.price{font-weight:700;color:var(--primary)}.list-row{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--border)}
-table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px solid var(--border);text-align:left}.badge{display:inline-block;font-size:.8rem;padding:2px 8px;border-radius:99px;background:var(--accent);color:${mix(doc.theme.colors.accent, '#000000', 0.85)}}
-details{border-bottom:1px solid var(--border);padding:12px 0}summary{cursor:pointer;font-weight:600;min-height:32px}.num{font-family:var(--fh);font-size:2rem;color:var(--primary)}
+table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px solid var(--border);text-align:left}.badge{display:inline-block;align-self:flex-start;flex:none;width:auto;max-width:max-content;font-size:.8rem;padding:2px 8px;border-radius:99px;background:var(--accent);color:${mix(doc.theme.colors.accent, '#000000', 0.85)}}
+details{border-bottom:1px solid var(--border);padding:12px 0}summary{cursor:pointer;font-weight:600;min-height:32px}.num{font-family:var(--fh);font-size:2rem;color:var(--primary);align-self:flex-start}
+.prow{align-items:center}.prow h3{margin:0 0 4px}.prow .muted{margin:0}.prow-buy{display:flex;align-items:center;gap:12px;flex:none}.prow-buy .price{margin:0}
 .split{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}.cta-band{background:var(--primary);color:var(--on-primary)}.cta-band .btn{background:var(--on-primary);color:var(--primary)}
 .mosaic{display:grid;grid-template-columns:2fr 1fr;grid-auto-rows:180px;gap:12px}.mosaic .art{aspect-ratio:auto;height:100%}.mosaic .art:first-child{grid-row:span 2}
 form.f{display:grid;gap:12px;max-width:560px}label{font-weight:600;display:grid;gap:4px}input,textarea,select{font:inherit;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--text);min-height:44px}
@@ -40,7 +41,7 @@ form.f{display:grid;gap:12px;max-width:560px}label{font-weight:600;display:grid;
 .mm-widget{position:fixed;right:16px;bottom:16px;z-index:50;display:flex;flex-direction:column;align-items:flex-end;gap:8px}.mm-panel{width:min(360px,calc(100vw - 32px));max-height:60vh;display:none;flex-direction:column;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.2)}
 .mm-panel.open{display:flex}.mm-log{overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px;min-height:160px}.mm-msg{padding:8px 12px;border-radius:12px;max-width:85%}.mm-msg.me{align-self:flex-end;background:var(--primary);color:var(--on-primary)}.mm-msg.ai{background:var(--bg);border:1px solid var(--border)}
 .mm-panel form{display:flex;gap:6px;padding:8px;border-top:1px solid var(--border)}.mm-panel input{flex:1}.mm-note{font-size:.75rem;color:var(--muted);padding:0 12px 8px}
-@media (max-width:760px){.hero-split .wrap,.split{grid-template-columns:1fr}.mosaic{grid-template-columns:1fr 1fr}nav.main ul{width:100%;overflow-x:auto;flex-wrap:nowrap}}
+@media (max-width:760px){.prow{flex-direction:column;align-items:stretch}.prow-buy{justify-content:space-between}.hero-split .wrap,.split{grid-template-columns:1fr}.mosaic{grid-template-columns:1fr 1fr}nav.main ul{width:100%;overflow-x:auto;flex-wrap:nowrap}}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}`;
 }
 
@@ -50,11 +51,24 @@ function ctaHref(ctx: RenderCtx, doc: SiteDoc, target?: string) {
   const page = doc.pages.find((p) => (target === 'products' && p.id === 'shop') || (target === 'services' && p.id === 'services') || ((target === 'contact' || target === 'inquiry') && p.id === 'contact'));
   return page ? pageHref(ctx, page) : pageHref(ctx, '');
 }
-function productCard(p: RenderProduct, ctx: RenderCtx, doc: SiteDoc) {
+function cartButton(p: RenderProduct, doc: SiteDoc) {
+  if (!doc.features.cart) return '';
   const out = p.kind === 'physical' && p.available !== null && p.available <= 0;
-  const img = p.image_media_id && ctx.mode !== 'proposal' && ctx.apiBase ? `<img src="${e(ctx.apiBase)}/media/${e(p.image_media_id)}" alt="${e(p.name)}" loading="lazy" style="aspect-ratio:4/3;object-fit:cover;border-radius:var(--radius)">` : art(doc, p.name.length * 31);
-  return `<article class="card">${img}<h3>${e(p.name)}</h3>${p.kind === 'digital' ? '<span class="badge">Digitalno</span>' : ''}<p class="muted">${e(p.description.slice(0, 140))}</p>
-<p class="price">${e(formatMoney(p.price_minor, p.currency))}</p>${doc.features.cart ? `<button class="btn" type="button" data-add="${e(p.id)}" data-name="${e(p.name)}" data-price="${p.price_minor}" data-cur="${e(p.currency)}" ${out ? 'disabled aria-disabled="true"' : ''}>${out ? 'Nema na stanju' : 'Dodaj u korpu'}</button>` : ''}</article>`;
+  return `<button class="btn" type="button" data-add="${e(p.id)}" data-name="${e(p.name)}" data-price="${p.price_minor}" data-cur="${e(p.currency)}" ${out ? 'disabled aria-disabled="true"' : ''}>${out ? 'Nema na stanju' : 'Dodaj u korpu'}</button>`;
+}
+function productImage(p: RenderProduct, ctx: RenderCtx, doc: SiteDoc) {
+  return p.image_media_id && ctx.mode !== 'proposal' && ctx.apiBase ? `<img src="${e(ctx.apiBase)}/media/${e(p.image_media_id)}" alt="${e(p.name)}" loading="lazy" style="aspect-ratio:4/3;object-fit:cover;border-radius:var(--radius)">` : art(doc, p.name.length * 31);
+}
+const digitalBadge = (p: RenderProduct) => (p.kind === 'digital' ? '<span class="badge">Digitalno</span>' : '');
+const price = (p: RenderProduct) => `<p class="price">${e(formatMoney(p.price_minor, p.currency))}</p>`;
+/** Card (grid/featured layouts). */
+function productCard(p: RenderProduct, ctx: RenderCtx, doc: SiteDoc) {
+  return `<article class="card" data-product="${e(p.id)}">${productImage(p, ctx, doc)}<h3>${e(p.name)}</h3>${digitalBadge(p)}<p class="muted">${e(p.description.slice(0, 140))}</p>
+${price(p)}${cartButton(p, doc)}</article>`;
+}
+/** Row (list layout): every product exactly once, with the same data and cart button as a card. */
+function productRow(p: RenderProduct, doc: SiteDoc) {
+  return `<article class="list-row prow" data-product="${e(p.id)}"><div><h3>${e(p.name)}</h3>${digitalBadge(p)}<p class="muted">${e(p.description.slice(0, 140))}</p></div><div class="prow-buy">${price(p)}${cartButton(p, doc)}</div></article>`;
 }
 
 export function renderSection(s: Section, doc: SiteDoc, ctx: RenderCtx, idx: number) {
@@ -80,7 +94,7 @@ export function renderSection(s: Section, doc: SiteDoc, ctx: RenderCtx, idx: num
     }
     case 'products': {
       const list = ctx.products.filter((x) => !p.categoryId || x.category_id === p.categoryId).slice(0, p.limit ?? 8);
-      const body = list.length ? (s.variant === 'list' ? list.map((x) => `<div class="list-row"><div><strong>${e(x.name)}</strong><div class="muted">${e(x.description.slice(0, 100))}</div></div><div>${productCard(x, ctx, doc).match(/<p class="price">.*?<\/p>/)?.[0] ?? ''}</div></div>`).join('') + `<div class="grid" style="margin-top:16px">${list.map((x) => productCard(x, ctx, doc)).join('')}</div>`
+      const body = list.length ? (s.variant === 'list' ? `<div class="plist">${list.map((x) => productRow(x, doc)).join('')}</div>`
         : `<div class="grid">${list.map((x) => productCard(x, ctx, doc)).join('')}</div>`) : '<p class="muted">Proizvodi će uskoro biti dostupni.</p>';
       const more = doc.pages.find((pg) => pg.id === 'shop');
       return `<section class="${alt}" id="${s.id}"><div class="wrap">${H()}${body}${more && (p.limit ?? 8) < 48 ? `<p style="margin-top:20px"><a class="btn ghost" href="${pageHref(ctx, more)}">Sva ponuda</a></p>` : ''}</div></section>`;

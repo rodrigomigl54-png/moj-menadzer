@@ -110,7 +110,7 @@ function Editor({ b, onNewDesign }: { b: BizData; onNewDesign: () => void }) {
         {tab === 'content' && <ContentTab b={b} doc={draft} pageId={pageObj.id} setPage={(id) => setPage(draft.pages.find((p) => p.id === id)?.slug ?? '')} setDraft={setDraft} />}
         {tab === 'design' && <DesignTab b={b} doc={draft} setDraft={setDraft} />}
         {tab === 'catalog' && <CatalogTab b={b} />}
-        {tab === 'command' && <CommandTab doc={draft} pageId={pageObj.id} setDraft={setDraft} />}
+        {tab === 'command' && <CommandTab b={b} doc={draft} pageId={pageObj.id} setDraft={setDraft} />}
         {tab === 'versions' && <VersionsTab b={b} viewing={viewing} setViewing={setViewing} dirty={dirty} />}
       </div>
       <div className="stack">
@@ -249,11 +249,11 @@ function CatalogTab({ b }: { b: BizData }) {
 }
 
 const EXAMPLES = ['Promeni naslov u „Dobrodošli u naš salon"', 'Promeni glavnu boju u zelenu', 'Dodaj sekciju česta pitanja', 'Pomeri radno vreme gore', 'Zaobljeniji uglovi', 'Veća slova', 'Promeni stil u minimalističko'];
-function CommandTab({ doc, pageId, setDraft }: { doc: SiteDoc; pageId: string; setDraft: (d: SiteDoc, log?: string) => void }) {
-  const [text, setText] = useState(''); const [res, setRes] = useState<{ explanation: string[]; unrecognized: string[] } | null>(null); const { push } = useToast();
+function CommandTab({ b, doc, pageId, setDraft }: { b: BizData; doc: SiteDoc; pageId: string; setDraft: (d: SiteDoc, log?: string) => void }) {
+  const [text, setText] = useState(''); const [res, setRes] = useState<{ explanation: string[]; unrecognized: string[]; clarifications: string[]; safe: boolean; message: string } | null>(null); const { push } = useToast();
   const run = (e: FormEvent) => {
     e.preventDefault(); if (!text.trim()) return;
-    try { const r = command(doc, text, pageId); setRes(r); if (r.ops.length) { setDraft(r.doc, `Website Builder (komanda): ${r.explanation.join(' ')}`); push('ok', 'Izmena je primenjena na radnu verziju.'); } else push('warn', 'Ništa nije promenjeno.'); }
+    try { const r = command(doc, text, pageId, { products: b.products.map((x) => ({ id: x.id, name: x.name })) }); setRes(r); if (r.ops.length) { setDraft(r.doc, `Website Builder (komanda): ${r.explanation.join(' ')}`); push('ok', 'Izmena je primenjena na radnu verziju.'); } else push('warn', 'Ništa nije promenjeno.'); }
     catch (x) { push('err', (x as Error).message); }
   };
   return <div className="stack">
@@ -261,7 +261,7 @@ function CommandTab({ doc, pageId, setDraft }: { doc: SiteDoc; pageId: string; s
     <form className="form" onSubmit={run}><textarea rows={3} value={text} onChange={(e) => setText(e.target.value)} placeholder='npr. Promeni naslov u „Nova sezona" i promeni glavnu boju u plavu' aria-label="Komanda za izmenu sajta" maxLength={500} />
       <button className="btn" type="submit" disabled={!text.trim()}><Icon n="send" />Primeni</button></form>
     <div className="row" style={{ gap: 6 }}>{EXAMPLES.map((x) => <button key={x} className="chip link" style={{ cursor: 'pointer' }} onClick={() => setText(x)}>{x}</button>)}</div>
-    {res && <div className="gap8 small">{res.explanation.map((x) => <div key={x} className="notice ok">{x}</div>)}{res.unrecognized.map((x) => <div key={x} className="notice warn">Nije prepoznato: „{x}"</div>)}</div>}
+    {res && <div className="gap8 small">{res.safe && res.explanation.map((x) => <div key={x} className="notice ok">{x}</div>)}{!res.safe && <div className="notice warn" role="status">{res.message}</div>}</div>}
   </div>;
 }
 

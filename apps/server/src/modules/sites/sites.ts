@@ -16,7 +16,7 @@ import { siteDocSchema, type SiteDoc, type Section } from './schema.js';
 import { DIRECTIONS } from './design.js';
 import { generateProposals } from './generator.js';
 import { renderPage, renderCheckoutMain, type RenderCtx, type RenderProduct } from './render.js';
-import { parseInstruction, applyOps, type PatchOp } from './editor.js';
+import { parseInstruction, applyOps, notAppliedMessage, type PatchOp } from './editor.js';
 import { qualityCheck } from './quality.js';
 
 export async function loadProducts(db: Db): Promise<RenderProduct[]> {
@@ -205,8 +205,10 @@ export function siteRoutes(app: FastifyInstance) {
     const b = parse(z.object({ instruction: z.string().trim().min(2).max(1000), pageId: z.string().max(40).default('home'), dryRun: z.boolean().default(false) }), req.body);
     return withTenant(t, async (db) => {
       const s = await draftOf(db, id);
-      const parsed = parseInstruction(siteDocSchema.parse(s.document), b.instruction, b.pageId);
-      if (!parsed.ops.length || b.dryRun) return { applied: false, ...parsed, message: parsed.ops.length ? 'Pregled izmena (nije primenjeno).' : 'Nisam prepoznao izmenu. Probajte npr: „promeni boju u zelenu”, „dodaj sekciju česta pitanja”, „promeni naslov u \"…\"”, „pomeri radno vreme gore”.' };
+      const products = (await db.query("SELECT id, name FROM products WHERE status = 'active'")).rows as { id: string; name: string }[];
+      const parsed = parseInstruction(siteDocSchema.parse(s.document), b.instruction, b.pageId, { products });
+      // Only fully understood instructions are applied; nothing is applied from a half-understood multi-step instruction.
+      if (!parsed.safe || !parsed.ops.length || b.dryRun) return { applied: false, ...parsed, message: notAppliedMessage(parsed) };
       const outcome = await requestAction(db, t, { actor: agent, actionType: 'site.patch', params: { siteId: id, ops: parsed.ops, summary: parsed.explanation.join(' ') }, rationale: `Vlasnik: „${b.instruction.slice(0, 200)}”` });
       return { applied: outcome.status === 'succeeded', outcome, ...parsed };
     });
